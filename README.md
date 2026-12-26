@@ -305,7 +305,10 @@ The lines show the frame rate and free game memory, the load of cores 0 and 1 di
 
 ## Rights and licenses
 
-- [Chocolate Doom](https://github.com/chocolate-doom/chocolate-doom) and the DBOPL emulator from DOSBox: GNU GPL version 2 or later. The program contains their code, so distribute it together with the sources under the terms of the GPL.
-- The `esp_lcd_ili9341` driver by Espressif: Apache 2.0.
-- Doom (1993) and Doom II (1994) were created by id Software. TNT: Evilution (1996) was created by TeamTNT and The Plutonia Experiment (1996) by Dario and Milo Casali; both were published by id Software. Heretic (1994) and Hexen: Beyond Heretic (1995) were created by Raven Software and published by id Software. The games and their data belong to their owners.
-- [Freedoom](https://freedoom.github.io/) is made by the Freedoom project contributors and is available under the BSD license.
+- The code of this project (the `src`, `include`, `components/chocolate_doom/port` and `components/chocolate_doom/shim` directories, and the build files): GNU GPL version 2 or later, text in [LICENSE](LICENSE). Some files in `port` are based on Chocolate Doom, copyright by id Software, Raven Software, Simon Howard and other authors.
+- [Chocolate Doom](https://github.com/chocolate-doom/chocolate-doom) and the DBOPL emulator from DOSBox: GNU GPL version 2 or later. The program contains their code. This project provides only the sources, without ready-made programs (`.bin`).
+- The `esp_lcd_ili9341` driver by Espressif: Apache 2.0, text in [license.txt](components/esp_lcd_ili9341/license.txt).
+- [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32/COPYRIGHT.html) by Espressif: mostly Apache 2.0. It is not part of this project, PlatformIO downloads it.
+- The font of the multiloader menu (`src/font.h`) was made from DejaVu Sans Bold. License text: [licenses/DejaVu.txt](licenses/DejaVu.txt).
+- Doom (1993) and Doom II (1994) were created by id Software. TNT: Evilution (1996) was created by TeamTNT and The Plutonia Experiment (1996) by Dario and Milo Casali; both were published by id Software. Heretic (1994) and Hexen: Beyond Heretic (1995) were created by Raven Software and published by id Software. The games, their data and names belong to their owners. This project is not affiliated with or endorsed by id Software, Raven Software or the owners of these games.
+- [Freedoom](https://freedoom.github.io/) is made by the Freedoom project contributors and is available under the BSD license. The pictures from Freedoom shown here contain its graphics: Copyright © 2001-2024 Contributors to the Freedoom project. License text: [licenses/Freedoom.txt](licenses/Freedoom.txt).

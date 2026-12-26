@@ -305,7 +305,10 @@ Kolejne linie to: liczba klatek i wolna pamięć gry, obciążenie rdzenia 0 i 1
 
 ## Prawa i licencje
 
-- [Chocolate Doom](https://github.com/chocolate-doom/chocolate-doom) i emulator DBOPL z DOSBoxa: GNU GPL w wersji 2 lub nowszej. Program zawiera ich kod, więc rozpowszechniaj go razem ze źródłami na warunkach GPL.
-- Sterownik `esp_lcd_ili9341` firmy Espressif: Apache 2.0.
-- Gry Doom (1993) i Doom II (1994) stworzyło id Software. Grę TNT: Evilution (1996) stworzył TeamTNT, a The Plutonia Experiment (1996) Dario i Milo Casali; obie wydało id Software. Gry Heretic (1994) i Hexen: Beyond Heretic (1995) stworzyło Raven Software, a wydało id Software. Gry i ich dane należą do ich właścicieli.
-- [Freedoom](https://freedoom.github.io/) tworzą autorzy projektu Freedoom, jest dostępny na licencji BSD.
+- Kod tego projektu (katalogi `src`, `include`, `components/chocolate_doom/port` i `components/chocolate_doom/shim` oraz pliki budowania): GNU GPL w wersji 2 lub nowszej, tekst w pliku [LICENSE](LICENSE). Część plików w `port` powstała na podstawie Chocolate Doom, do którego prawa mają id Software, Raven Software, Simon Howard i inni autorzy.
+- [Chocolate Doom](https://github.com/chocolate-doom/chocolate-doom) i emulator DBOPL z DOSBoxa: GNU GPL w wersji 2 lub nowszej. Program zawiera ich kod. Projekt udostępnia tylko źródła, bez gotowych programów (`.bin`).
+- Sterownik `esp_lcd_ili9341` firmy Espressif: Apache 2.0, tekst w pliku [license.txt](components/esp_lcd_ili9341/license.txt).
+- [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32/COPYRIGHT.html) firmy Espressif: głównie Apache 2.0. Nie jest częścią projektu, pobiera go PlatformIO.
+- Czcionka menu programu multiloader (`src/font.h`) powstała z DejaVu Sans Bold. Tekst licencji: [licenses/DejaVu.txt](licenses/DejaVu.txt).
+- Gry Doom (1993) i Doom II (1994) stworzyło id Software. Grę TNT: Evilution (1996) stworzył TeamTNT, a The Plutonia Experiment (1996) Dario i Milo Casali; obie wydało id Software. Gry Heretic (1994) i Hexen: Beyond Heretic (1995) stworzyło Raven Software, a wydało id Software. Gry, ich dane i nazwy należą do ich właścicieli. Projekt nie jest powiązany z id Software, Raven Software ani właścicielami tych gier i nie jest przez nich wspierany.
+- [Freedoom](https://freedoom.github.io/) tworzą autorzy projektu Freedoom, jest dostępny na licencji BSD. Pokazane tu obrazy z Freedoom zawierają jego grafikę: Copyright © 2001-2024 Contributors to the Freedoom project. Tekst licencji: [licenses/Freedoom.txt](licenses/Freedoom.txt).

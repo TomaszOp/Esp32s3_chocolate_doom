@@ -160,6 +160,8 @@ W wewnętrznym RAM-ie są: bufor obrazu, bufory DMA, stosy zadań i zmienne uży
 | `CMakeLists.txt` | Główny plik budowania projektu ESP-IDF. |
 | `Doxyfile` | Ustawienia dokumentacji kodu. |
 | `images` | Obrazy do README. |
+| `LICENSE` | Licencja projektu: GNU GPL w wersji 2. |
+| `licenses` | Teksty licencji czcionki DejaVu i Freedooma. |
 | `include/config.h` | Ustawienia, opisane [niżej](#config-pl). |
 
 ### `src`: sprzęt i uruchamianie

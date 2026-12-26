@@ -152,6 +152,8 @@ Internal RAM holds the frame buffer, DMA buffers, task stacks and the variables 
 | `CMakeLists.txt` | Main build file of the ESP-IDF project. |
 | `Doxyfile` | Settings of the code documentation. |
 | `images` | Pictures for the README. |
+| `LICENSE` | License of the project: GNU GPL version 2. |
+| `licenses` | License texts of the DejaVu font and of Freedoom. |
 | `include/config.h` | Settings, described [below](#config-en). |
 
 ### `src`: hardware and startup
