@@ -1,0 +1,21 @@
+# Dokumentacja kodu portu. Uruchom "doxygen" w katalogu projektu,
+# wynik jest w docs/html/index.html.
+PROJECT_NAME           = "Hexen, Heretic, Doom and other games ESP32-S3"
+OUTPUT_DIRECTORY       = docs
+GENERATE_LATEX         = NO
+
+INPUT                  = include src components/chocolate_doom/port components/chocolate_doom/shim
+RECURSIVE              = YES
+FILE_PATTERNS          = *.c *.h
+FULL_PATH_NAMES        = YES
+STRIP_FROM_PATH        = .
+
+OPTIMIZE_OUTPUT_FOR_C  = YES
+EXTRACT_STATIC         = YES
+SOURCE_BROWSER         = YES
+MACRO_EXPANSION        = YES
+EXPAND_ONLY_PREDEF     = YES
+PREDEFINED             = "__attribute__(x)=" \
+                         "asm(x)=" \
+                         "ESP_EVENT_DEFINE_BASE(x)=const char *x"
+HAVE_DOT               = NO

@@ -1,0 +1,311 @@
+# Hexen, Heretic, Doom i inne gry na ESP32-S3
+
+**Port [Chocolate Doom](https://www.chocolate-doom.org/) 3.1.1 (jego silników Hexen, Heretic i Doom) na mikrokontroler ESP32-S3.**
+Oryginalny Doom z 1993, Doom II lub Heretic z 1994, Hexen z 1995, obie części Final Doom z 1996 roku (TNT: Evilution i The Plutonia Experiment) albo darmowy Freedoom na małej płytce z ekranem LCD, dźwiękiem i telefonem w roli pada.
+
+<img src="images/freedoom1-title.png" width="280" alt="Ekran tytułowy Freedoom: Phase 1"> <img src="images/freedoom2-title.png" width="280" alt="Ekran tytułowy Freedoom: Phase 2">
+
+[English](README.md) | **Polski** | Opis techniczny: [SOURCE.pl.md](SOURCE.pl.md)
+
+## Co umożliwia program
+
+- Uruchamia pełne gry Hexen, Heretic, Doom, Doom II, TNT: Evilution, The Plutonia Experiment i Freedoom (Phase 1 i Phase 2) w oryginalnej rozdzielczości 320x200. Hexen i Heretic osiągają około 34 klatki na sekundę (wszystkie gry mają limit 35).
+- Jeden projekt zawiera wszystkie osiem gier. [Grę wybiera się](#wybór-gry) przy wgrywaniu programu.
+- Dodatkowy program [multiloader](#multiloader-menu-gier) pokazuje po włączeniu menu i uruchamia z karty SD każdą z ośmiu gier, bez komputera.
+- Pokazuje obraz na ekranie ILI9341 albo ST7789 (320x240).
+- Odtwarza efekty dźwiękowe i muzykę przez wzmacniacz MAX98357. Muzykę tworzy emulowana karta AdLib (OPL2).
+- Pozwala sterować na trzy sposoby, także jednocześnie: ze strony WWW w telefonie, fizycznymi przyciskami i z konsoli portu szeregowego.
+- Trzyma zapisy gry i ustawienia na karcie SD. Ustawienia zmienione w menu zapisują się same.
+- Łączy się z domową siecią Wi-Fi albo tworzy własną.
+- Wypisuje w konsoli liczbę klatek, obciążenie rdzeni i wolną pamięć.
+
+Freedoom: Phase 1:
+
+| | | |
+|---|---|---|
+| ![Freedoom: Phase 1, obraz 1](images/freedoom1-game-1.png) | ![Freedoom: Phase 1, obraz 2](images/freedoom1-game-2.png) | ![Freedoom: Phase 1, obraz 3](images/freedoom1-game-3.png) |
+
+Freedoom: Phase 2:
+
+| | | |
+|---|---|---|
+| ![Freedoom: Phase 2, obraz 1](images/freedoom2-game-1.png) | ![Freedoom: Phase 2, obraz 2](images/freedoom2-game-2.png) | ![Freedoom: Phase 2, obraz 3](images/freedoom2-game-3.png) |
+
+Gra sieciowa nie jest obsługiwana.
+
+## Co jest potrzebne
+
+- Płytka ESP32-S3 **N16R8**: 16 MB flash i 8 MB oktalnego PSRAM. Mniejsze wersje nie zadziałają.
+- Ekran ILI9341 albo ST7789 z 4-przewodowym złączem SPI, 320x240 (często opisywany jako 240x320).
+- Czytnik kart SD ze złączem SPI i karta sformatowana jako FAT32 (exFAT nie działa).
+- Wzmacniacz I2S MAX98357 i głośnik.
+- Do 12 przycisków, opcjonalnie.
+- Plik z danymi z własnej kopii gry: `hexen.wad` (sprawdzany w wersji 1.1, 20 083 672 bajty), `heretic.wad` (sprawdzany w wersji Shadow of the Serpent Riders, 14 189 976 bajtów), `doom.wad` (sprawdzany w wersji The Ultimate Doom, 12 408 292 bajty), `doom2.wad` (sprawdzany w wersji 1.666, 14 943 400 bajtów), `tnt.wad` (sprawdzany na komputerze w wersji 1.9, 18 195 736 bajtów) albo `plutonia.wad` (sprawdzany na komputerze w wersji 1.9, 17 420 824 bajty). Pliki nie są częścią projektu.
+- Dla Freedoom: `freedoom1.wad` (Phase 1) albo `freedoom2.wad` (Phase 2) z darmowej paczki [Freedoom 0.13.0](https://github.com/freedoom/freedoom/releases/tag/v0.13.0). Sprawdzane na komputerze. Starsze wersje mogą nie działać.
+
+## Podłączenie
+
+To są domyślne piny. Wszystkie można zmienić w [`include/config.h`](include/config.h). Połącz ze sobą masy (GND) wszystkich modułów.
+
+### Ekran ILI9341 albo ST7789
+
+| Ekran | ESP32-S3 |
+|---|---|
+| SCK / CLK / SCL | GPIO 12 |
+| SDI / MOSI / SDA | GPIO 11 |
+| CS | GPIO 10 |
+| DC / RS | GPIO 9 |
+| RESET / RST | GPIO 14 |
+| LED / BL | GPIO 21 |
+| SDO / MISO | niepodłączony |
+| VCC, GND | 3V3, GND |
+
+Jeśli wejście LED w Twoim module pobiera bezpośrednio prąd podświetlenia, podłącz je przez tranzystor albo do 3V3 i ustaw `LCD_PIN_BL` na `-1`. Panel dotykowy (piny T_) nie jest używany.
+
+Typ ekranu wybiera `LCD_DRIVER` w [`include/config.h`](include/config.h): `LCD_ILI9341` albo `LCD_ST7789`. Typ jest wbudowany w każdy program, więc po jego zmianie skompiluj od nowa wszystkie gry i multiloader:
+
+```
+pio run -e hexen -e heretic -e doom -e doom2 -e tnt -e plutonia -e freedoom1 -e freedoom2 -e multiloader
+```
+
+Potem wgraj program ponownie, a jeśli używasz multiloadera, skopiuj nowe pliki `.bin` z katalogu `sdcard` na kartę.
+
+### Czytnik kart SD
+
+| Czytnik | ESP32-S3 |
+|---|---|
+| SCK / CLK | GPIO 7 |
+| MOSI / DI | GPIO 38 |
+| MISO / DO | GPIO 13 |
+| CS | GPIO 3 |
+| VCC, GND | 3V3, GND (niektóre czytniki z własnym stabilizatorem wymagają 5V) |
+
+Na niektórych płytkach GPIO 38 zajmuje też dioda RGB. GPIO 3 jest czytany przez układ przy starcie, więc wybierz inny pin, jeśli płytka ma kłopoty z uruchomieniem.
+
+### Wzmacniacz MAX98357 (DAC)
+
+| Wzmacniacz | ESP32-S3 |
+|---|---|
+| BCLK | GPIO 5 |
+| LRC | GPIO 6 |
+| DIN | GPIO 4 |
+| VIN, GND | 5V, GND |
+| GAIN, SD | niepodłączone w typowych modułach |
+
+### Przyciski
+
+Każdy przycisk łączy swój GPIO z GND. Rezystory nie są potrzebne.
+
+| Przycisk | GPIO | W grze | W menu |
+|---|---|---|---|
+| UP | 1 | naprzód | w górę |
+| DOWN | 2 | do tyłu | w dół |
+| LEFT | 42 | obrót w lewo | w lewo |
+| RIGHT | 41 | obrót w prawo | w prawo |
+| FIRE | 40 | atak | wybór |
+| USE | 39 | otwieranie drzwi, użycie | cofnij |
+| JUMP | 47 | Hexen: skok, Heretic: lot w górę, Doom: nieużywany | |
+| STRAFE | 8 | trzymany: lewo i prawo to krok w bok | |
+| WEAPON | 18 | następna broń | |
+| INV_NEXT | 17 | następny przedmiot, Doom: poprzednia broń | |
+| INV_USE | 16 | użycie wybranego przedmiotu, Doom: nieużywany | |
+| MENU | 15 | otwarcie menu | zamknięcie menu |
+
+- „Doom” w tabelach tego opisu oznacza też inne gry na jego silniku: Doom II, TNT: Evilution, The Plutonia Experiment i Freedoom.
+- STRAFE + MENU pokazuje mapę.
+- W Hereticu STRAFE + JUMP to lot w dół. Lot działa po użyciu skrzydeł (Wings of Wrath).
+- Na ekranie tytułowym i podczas pokazu dowolny przycisk otwiera menu.
+- Jeśli nie masz przycisków, ustaw `BUTTONS_ENABLED` na `false`.
+
+## Konfiguracja
+
+Wszystkie ustawienia są w pliku [`include/config.h`](include/config.h). Po zmianie wgraj program ponownie. Najważniejsze z nich:
+
+| Ustawienie | Znaczenie |
+|---|---|
+| `LCD_PIN_...`, `SD_PIN_...`, `I2S_PIN_...`, `BTN_PIN_...` | numery pinów |
+| `LCD_DRIVER` | typ ekranu: `LCD_ILI9341` albo `LCD_ST7789` |
+| `LCD_ROTATE_180` | obraz obrócony o 180 stopni |
+| `LCD_COLOR_BGR`, `LCD_INVERT_COLORS` | zmień je, jeśli kolory są złe |
+| `WIFI_ENABLED`, `WIFI_SSID`, `WIFI_PASSWORD` | Wi-Fi i Twoja sieć domowa |
+| `WEB_LANGUAGE` | język strony WWW i menu programu multiloader: `PL` (polski), `EN` (angielski), `ES` (hiszpański), `CS` (czeski), `FR` (francuski), `DE` (niemiecki) albo `RU` (rosyjski). Konsola zawsze pisze po angielsku |
+| `WEB_PAD_ANALOG` | `true` = analogowa gałka na stronie: lekkie wychylenie obraca powoli, pełne szybko; `false` = każde wychylenie obraca tak samo szybko. Suwak czułości obrotu działa w obu przypadkach. |
+| `BUTTONS_ENABLED` | fizyczne przyciski |
+| `SOUND_VOLUME`, `MUSIC_ENABLED` | ogólna głośność i muzyka |
+| `HEXEN_WAD_PATH`, `HERETIC_WAD_PATH`, `DOOM_WAD_PATH`, `DOOM2_WAD_PATH`, `TNT_WAD_PATH`, `PLUTONIA_WAD_PATH`, `FREEDOOM1_WAD_PATH`, `FREEDOOM2_WAD_PATH` | pliki z danymi gier na karcie |
+| `LOG_MEMORY`, `LOG_CPU` | statystyki w konsoli |
+
+Opis każdego pola jest w [SOURCE.pl.md](SOURCE.pl.md#config-pl). Nie publikuj pliku `config.h` z hasłem do swojej sieci Wi-Fi.
+
+## Wgrywanie programu
+
+1. Zainstaluj [Visual Studio Code](https://code.visualstudio.com/) z dodatkiem [PlatformIO](https://platformio.org/install/ide?install=vscode).
+2. Otwórz katalog projektu. Źródła Chocolate Doom muszą być w nim w katalogu `chocolate-doom-chocolate-doom-3.1.1`. Jeśli ich nie ma, pobierz [źródła wydania 3.1.1](https://github.com/chocolate-doom/chocolate-doom/releases/tag/chocolate-doom-3.1.1) i rozpakuj je tam.
+3. Sprawdź piny i ustawienia w `include/config.h`.
+4. Skopiuj pliki WAD wybranych gier, na przykład `hexen.wad` albo `freedoom1.wad`, do głównego katalogu karty SD i włóż kartę.
+5. Podłącz płytkę kablem USB, [wybierz grę](#wybór-gry) i kliknij **Upload** w PlatformIO albo uruchom jedno z tych poleceń:
+
+   ```
+   pio run -e hexen -t upload -t monitor
+   pio run -e heretic -t upload -t monitor
+   pio run -e doom -t upload -t monitor
+   pio run -e doom2 -t upload -t monitor
+   pio run -e tnt -t upload -t monitor
+   pio run -e plutonia -t upload -t monitor
+   pio run -e freedoom1 -t upload -t monitor
+   pio run -e freedoom2 -t upload -t monitor
+   ```
+
+   Pierwsza kompilacja trwa dłużej, bo PlatformIO pobiera ESP-IDF.
+6. Jeśli wgrywanie się nie zaczyna, przytrzymaj przycisk BOOT, naciśnij RESET, puść BOOT i spróbuj jeszcze raz.
+
+Przy pierwszym uruchomieniu program kopiuje grafikę i dźwięki z karty do pamięci flash. Trwa to około 1-3 minut, a postęp pokazuje pasek na dole obrazu tytułowego. Następne uruchomienia pomijają ten krok. Karta musi zostać w czytniku podczas gry.
+
+### Wybór gry
+
+Każda gra to osobne środowisko PlatformIO: `hexen`, `heretic`, `doom`, `doom2`, `tnt`, `plutonia`, `freedoom1` albo `freedoom2`. W Visual Studio Code kliknij nazwę środowiska na niebieskim pasku na dole (na przykład `env:hexen`) i wybierz inne, a potem kliknij **Upload**. Bez wyboru używane jest `hexen`.
+
+- We flash mieści się jedna gra naraz, dlatego po zmianie gry pierwsze uruchomienie znowu kopiuje jej dane z karty.
+- Zapisy i ustawienia gier są osobno, na karcie w katalogu o nazwie środowiska, na przykład `doom2`.
+- Ustawienia Wi-Fi są wspólne dla wszystkich gier.
+- W pliku `tnt.wad` o rozmiarze 18 195 736 bajtów żółty klucz na tajnym poziomie MAP31 pojawia się tylko w grze sieciowej. To błąd tego wydania gry.
+- Freedoom nie mieści się w całości we flash. Większość dźwięków, a w Phase 2 także część obrazów podłóg, jest czytana z karty przy pierwszym użyciu, więc gra może na chwilę przyciąć.
+- Silnik zna też `doom1.wad` (wersja demonstracyjna Dooma, ustaw go w `DOOM_WAD_PATH`). Ten plik nie był tu sprawdzany. Dla jego zapisów ustaw osobny katalog, bo nie pasują do innych gier.
+
+### Multiloader: menu gier
+
+Środowisko `multiloader` zamiast jednej gry wgrywa menu wszystkich ośmiu gier. Każda gra to plik programu i plik WAD na karcie SD, więc grę zmienia się bez komputera. Menu pokazuje tylko te gry, których pliki WAD są na karcie.
+
+1. Skompiluj gry. Każda kompilacja zapisuje program w katalogu `sdcard` projektu, na przykład `sdcard/doom.bin`. Wszystkie gry naraz (pomiń te, których nie masz):
+
+   ```
+   pio run -e hexen -e heretic -e doom -e doom2 -e tnt -e plutonia -e freedoom1 -e freedoom2
+   ```
+2. Skopiuj pliki `.bin` z katalogu `sdcard` do głównego katalogu karty SD, obok plików WAD. Nie zmieniaj ich nazw.
+3. Wgraj menu: `pio run -e multiloader -t upload -t monitor` albo wybierz `env:multiloader` w Visual Studio Code.
+
+Menu pokazuje jedną grę naraz. PRAWO albo DÓŁ to następna gra, LEWO albo GÓRA poprzednia, a STRZAŁ uruchamia grę. W konsoli portu szeregowego służą do tego strzałki i Enter.
+
+- Menu pojawia się zawsze po włączeniu zasilania, po RESET i po wybraniu **Quit Game** w menu gry. Gdy gra się zawiesi, naciśnij RESET.
+- Po włączeniu zaznaczona jest ostatnio uruchomiona gra, więc aby zagrać w nią znowu, wystarczy STRZAŁ.
+- Po zmianie gry najpierw kopiuje się do flash jej program, a potem gra kopiuje swoje dane. Ponowne uruchomienie tej samej gry niczego nie kopiuje.
+- Po zmianie kodu albo `config.h` skompiluj gry ponownie i skopiuj nowe pliki `.bin` na kartę. Ustawienia Wi-Fi zapisane na stronie WWW są wspólne dla menu i gier.
+- Wgranie pojedynczej gry przez USB zastępuje multiloader i odwrotnie. Zapisy gier zostają na karcie.
+
+## Strona WWW
+
+Strona działa w każdej nowej przeglądarce na telefonie, tablecie i komputerze. Jej adres wypisuje konsola po połączeniu, na przykład `web pad: http://192.168.1.50`. Urządzenie znajdziesz też w routerze pod nazwą `Hexen`.
+
+Gdy sieć domowa nie jest ustawiona albo nie uda się z nią połączyć przez 15 sekund, urządzenie tworzy własną otwartą sieć `Hexen`. Połącz z nią telefon i otwórz <http://192.168.4.1>.
+
+### Zakładka PAD
+
+Gałka:
+
+<img src="images/web-pad-pl.png" width="700" alt="Pad na stronie WWW">
+
+Krzyżak (przycisk „krzyżak” na górze):
+
+<img src="images/web-pad-cross-pl.png" width="700" alt="Pad na stronie WWW z krzyżakiem">
+
+W Hereticu zamiast SKOKU pad ma dwa przyciski lotu:
+
+<img src="images/web-pad-heretic-pl.png" width="700" alt="Pad na stronie WWW w Hereticu">
+
+Doom i inne gry na jego silniku nie mają skoku, lotu ani przedmiotów. Ich pad ma za to przycisk poprzedniej broni:
+
+<img src="images/web-pad-doom-pl.png" width="700" alt="Pad na stronie WWW w Doomie">
+
+| Element | Działanie |
+|---|---|
+| Gałka | chodzenie, płynny obrót (lekkie wychylenie obraca powoli, pełne szybko), poruszanie się po menu |
+| Krzyżak | ruch i obrót w 8 kierunkach, poruszanie się po menu |
+| CZUŁOŚĆ OBROTU | suwak od 30 do 100%: jak szybko obraca pełne wychylenie gałki |
+| STRZAŁ | atak, w menu wybór |
+| UŻYJ | otwieranie drzwi, w menu cofnij |
+| SKOK | skok (tylko w Hexenie) |
+| LOT w górę / w dół | lot na skrzydłach (tylko w Hereticu) |
+| KROK W BOK | dotknięcie włącza albo wyłącza krok w bok |
+| BROŃ | następna broń, w Doomie także poprzednia |
+| PRZEDMIOT następny / użyj | wybór i użycie przedmiotu (nie w Doomie) |
+| MAPA | pokazanie albo ukrycie mapy |
+| MENU | otwarcie albo zamknięcie menu |
+
+- Można trzymać kilka przycisków naraz, więc da się jednocześnie iść i walczyć.
+- Przyciski na górze przełączają gałkę i krzyżak, zamieniają strony i włączają pełny ekran. Przeglądarka pamięta układ.
+- Suwak CZUŁOŚĆ OBROTU zmienia tylko obrót gałką. Chodzenie, krok w bok, krzyżak i fizyczne przyciski mają stałą prędkość. Przeglądarka pamięta ustawienie, na początku jest to 70%. 100% to pełna prędkość obrotu w biegu z gry.
+- Strona sama układa przyciski dla działającej gry, także wtedy, gdy multiloader uruchomi inną grę albo wróci menu. Trwa to kilka sekund. Przycisk &#8635; od razu łączy się z urządzeniem ponownie.
+- Napis „online” oznacza, że strona ma połączenie z urządzeniem. Gdy telefon straci połączenie, przyciski są puszczane po sekundzie.
+- Na komputerze strona czyta też klawiaturę: strzałki, Ctrl lub Enter = STRZAŁ, Spacja lub Backspace = UŻYJ, J = SKOK (w Hereticu J = LOT w górę, K = LOT w dół), Shift (trzymany) = KROK W BOK, W = BROŃ, E = PRZEDMIOT następny (w Doomie poprzednia broń), Q = PRZEDMIOT użyj, Tab = MAPA, Esc = MENU.
+
+### Zakładka WIFI
+
+<img src="images/web-wifi-pl.png" width="260" alt="Ustawienia Wi-Fi">
+
+- Pokazuje bieżącą sieć, adres i siłę sygnału.
+- Szuka sieci i łączy się z wybraną albo tworzy własną sieć urządzenia.
+- Zmienia hasło i nazwę urządzenia oraz restartuje urządzenie.
+- Ustawienia są zapisywane w urządzeniu i mają pierwszeństwo przed `config.h`, dopóki nie zmienisz w nim wartości dotyczących sieci.
+- Działają tylko sieci 2,4 GHz.
+
+Strona nie ma logowania. Może ją otworzyć każdy w tej samej sieci, więc używaj jej tylko w sieci, której ufasz.
+
+## Konsola
+
+Otwórz monitor portu szeregowego (115200 bodów) w PlatformIO albo uruchom `pio device monitor`. Można w nim grać z klawiatury:
+
+| Klawisz | Działanie |
+|---|---|
+| Strzałki | ruch i obrót, poruszanie się po menu |
+| Enter | wybór w menu; w grze: użycie wybranego przedmiotu |
+| Esc | otwarcie albo zamknięcie menu |
+| Backspace | cofnij w menu; w grze: użycie po jednej sztuce każdego przedmiotu (Hexen) albo Księgi Mocy (Heretic) |
+| F | atak |
+| Spacja | otwieranie drzwi, użycie |
+| J | skok (Hexen) albo lot w górę (Heretic) |
+| K | lot w dół (Heretic) |
+| `,` i `.` | krok w lewo i w prawo |
+| `1` - `4` (Hexen), `1` - `7` (Heretic, Doom) | wybór broni |
+| `[` i `]` | wybór przedmiotu |
+| Tab | mapa |
+| Y / N | odpowiedź na pytania gry |
+
+Terminal nie informuje o puszczeniu klawisza, dlatego każdy klawisz jest trzymany przez 0,2 sekundy. Do prób to wystarcza, ale do grania lepszy jest pad na stronie albo przyciski.
+
+Co 5 sekund konsola pokazuje stan programu, na przykład:
+
+```
+Game: 34.2 fps, free game memory: 4375 KB
+  Core 0: 85% (game 85%)
+  Core 1: 30% (display 14%, music 10%, audio 2%, wifi 1%)
+  SRAM : free 42 KB, largest block 31 KB, minimum: recent 42 KB, since start 42 KB
+```
+
+Kolejne linie to: liczba klatek i wolna pamięć gry, obciążenie rdzenia 0 i 1 z podziałem na zadania oraz wolna pamięć wewnętrzna.
+
+## Rozwiązywanie problemów
+
+| Problem | Co zrobić |
+|---|---|
+| `SD card: ...` w konsoli | sprawdź połączenia i format FAT32, zmniejsz `SD_SPI_KHZ` |
+| `File /sdcard/hexen.wad: ...` (albo `heretic.wad`, `doom.wad`, `doom2.wad` i tak dalej) | plik musi być w głównym katalogu karty i mieć dokładnie taką nazwę |
+| `brak plików` w menu programu multiloader | na karcie nie ma programu tej gry, na przykład `tnt.bin` |
+| Gry nie ma w menu programu multiloader | jej plik WAD musi być w głównym katalogu karty i mieć nazwę z `config.h` |
+| `Plik programu jest uszkodzony` | skompiluj grę ponownie i jeszcze raz skopiuj jej plik `.bin` na kartę |
+| `libhexen.a: No such file` albo podobny błąd po aktualizacji projektu | usuń katalog `.pio/build` i skompiluj ponownie |
+| Biały albo czarny ekran | sprawdź `LCD_DRIVER`, połączenia ekranu i pin RESET |
+| Obraz jest do góry nogami | zmień `LCD_ROTATE_180` |
+| Obraz jest odbiciem lustrzanym | zmień `LCD_MIRROR_X` w bloku swojego ekranu |
+| Czerwony i niebieski są zamienione | zmień `LCD_COLOR_BGR` w bloku swojego ekranu |
+| Obraz wygląda jak negatyw | zmień `LCD_INVERT_COLORS` w bloku swojego ekranu |
+| Zakłócenia obrazu | zmniejsz `LCD_SPI_HZ` do 20 MHz, użyj krótszych przewodów |
+| `GPIO ... is low at startup` | przycisk jest wciśnięty albo jego pin jest zwarty do masy |
+| `check the password` | złe hasło Wi-Fi |
+| Strona się nie otwiera | telefon musi być w tej samej sieci co urządzenie |
+
+## Prawa i licencje
+
+- [Chocolate Doom](https://github.com/chocolate-doom/chocolate-doom) i emulator DBOPL z DOSBoxa: GNU GPL w wersji 2 lub nowszej. Program zawiera ich kod, więc rozpowszechniaj go razem ze źródłami na warunkach GPL.
+- Sterownik `esp_lcd_ili9341` firmy Espressif: Apache 2.0.
+- Gry Doom (1993) i Doom II (1994) stworzyło id Software. Grę TNT: Evilution (1996) stworzył TeamTNT, a The Plutonia Experiment (1996) Dario i Milo Casali; obie wydało id Software. Gry Heretic (1994) i Hexen: Beyond Heretic (1995) stworzyło Raven Software, a wydało id Software. Gry i ich dane należą do ich właścicieli.
+- [Freedoom](https://freedoom.github.io/) tworzą autorzy projektu Freedoom, jest dostępny na licencji BSD.

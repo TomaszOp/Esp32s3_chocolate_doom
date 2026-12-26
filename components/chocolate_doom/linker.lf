@@ -1,0 +1,45 @@
+# Rozmieszczenie silnika w pamieci ESP32-S3.
+#
+# Pamiec wewnetrzna jest szybka, ale mala (ok. 290 KB), wiec:
+#  - petle rysujace obraz dzialaja z wewnetrznego RAM-u,
+#  - zmienne silnika trafiaja do PSRAM, bo SRAM jest potrzebny dla Wi-Fi,
+#  - w SRAM zostaja tylko te zmienne, ktorych rysowanie obrazu i muzyka uzywaja bez przerwy,
+#  - tabele stanow gry (info.c) nie sa zmieniane, wiec zostaja we flash.
+#    Tabele, ktore Heretic i Doom zmieniaja, kopiuja do PSRAM port/heretic_esp.c i port/doom_esp.c.
+
+[sections:engine_data]
+entries:
+    .data+
+
+[scheme:engine_data_in_flash]
+entries:
+    engine_data -> flash_rodata
+
+[scheme:engine_bss_in_psram]
+entries:
+    bss -> extern_ram
+    common -> extern_ram
+
+[scheme:engine_bss_in_sram]
+entries:
+    bss -> dram0_bss
+    common -> dram0_bss
+
+[mapping:chocolate_doom]
+archive: libchocolate_doom.a
+entries:
+    r_draw (noflash_text)
+    r_segs (noflash_text)
+    r_plane (noflash_text)
+    m_fixed (noflash_text)
+    * (engine_bss_in_psram)
+    r_draw (engine_bss_in_sram)
+    r_segs (engine_bss_in_sram)
+    r_bsp (engine_bss_in_sram)
+    r_things (engine_bss_in_sram)
+    m_fixed (engine_bss_in_sram)
+    dbopl (engine_bss_in_sram)
+    opl_esp (engine_bss_in_sram)
+    i_video_esp (engine_bss_in_sram)
+    file_read (engine_bss_in_sram)
+    info (engine_data_in_flash)

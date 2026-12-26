@@ -1,0 +1,388 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:,">
+<title>%GAME%</title>
+<!-- Wirtualny pad (/) i ustawienia Wi-Fi (/wifi). Opis API jest w webpad.c, napisy w src/lang. -->
+<style>
+:root{--bg:#17120f;--panel:#261d17;--line:#6d5233;--gold:#d9b36a;--key:#4a3828;--red:#8f2318}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;
+-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--gold);font:16px system-ui,sans-serif;display:flex;flex-direction:column;
+height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font-family:inherit;color:var(--gold);cursor:pointer}
+header{display:flex;align-items:center;gap:6px;padding:4px 8px;flex:0 0 auto}
+header button{background:var(--panel);border:2px solid var(--line);border-radius:8px;font-size:14px;font-weight:bold;
+padding:6px 10px;white-space:nowrap;touch-action:manipulation}
+header button.cur{background:var(--gold);color:var(--bg)}
+header .gap{flex:1}
+#st{font-size:13px;color:#e07a5f;min-width:52px;text-align:right}
+#st.on{color:#8fcf7a}
+@media (max-width:480px){header{gap:4px;padding:4px}header button{font-size:12px;padding:6px}#st{min-width:0;font-size:11px}#swap span{display:none}}
+.view{display:none;flex:1;min-height:0}
+.view.show{display:flex}
+
+/* ---- pad ---- */
+#vPad{align-items:center;justify-content:space-between;gap:2vw;padding:1vmin 3vw;width:100%;max-width:1300px;margin:0 auto}
+#vPad.swap{flex-direction:row-reverse}
+[data-b],#map{touch-action:none;border:2px solid var(--line);border-radius:12px;background:var(--key);padding:0;
+line-height:1.1;font-weight:bold;font-size:clamp(12px,3.6vmin,19px)}
+[data-b] small,#map small{display:block;font-size:.68em;font-weight:normal;opacity:.8}
+[data-b].on,#map.on{background:var(--gold);color:var(--bg)}
+#move{flex:0 0 auto;--d:min(74vmin,34vw,420px);width:var(--d);height:var(--d);position:relative}
+#stick,#cross{position:absolute;inset:0}
+#stick{border-radius:50%;background:radial-gradient(circle,#33271d 0,var(--panel) 70%);border:4px solid var(--line);touch-action:none}
+#stick::before,#stick::after{content:"";position:absolute;background:var(--line);opacity:.4}
+#stick::before{left:50%;top:8%;bottom:8%;width:2px}
+#stick::after{top:50%;left:8%;right:8%;height:2px}
+#knob{position:absolute;left:50%;top:50%;width:38%;height:38%;transform:translate(-50%,-50%);border-radius:50%;
+background:var(--gold);box-shadow:0 4px 10px #000a;z-index:1;pointer-events:none}
+#cross{display:none;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:3%}
+#cross button{font-size:calc(var(--d)*.11)}
+.cross #cross{display:grid}
+.cross #stick{display:none}
+#mid{flex:1 1 0;min-width:0;max-width:330px;display:grid;grid-template-columns:1fr 1fr;gap:2vmin}
+#mid button{height:clamp(38px,15vmin,64px);overflow:hidden}
+#mid .wide{grid-column:span 2}
+#turn{grid-column:1/-1;display:flex;flex-direction:column;gap:4px;font-size:clamp(11px,3.2vmin,15px)}
+#turn span{display:flex;justify-content:space-between;gap:8px}
+#turn input{width:100%;height:32px;margin:0;accent-color:var(--gold);touch-action:none}
+.cross #turn{display:none}
+#act{flex:0 0 auto;--s:min(36vmin,16.5vw,200px);display:grid;grid-template:repeat(2,var(--s))/repeat(2,var(--s));gap:1.6vmin}
+#act button{border-radius:50%;font-size:clamp(12px,calc(var(--s)*.15),24px)}
+#act .fire{background:var(--red);border-color:#d0604a;color:#fff}
+#act .fire.on{background:#ff6a4d}
+@media (orientation:portrait){
+  #vPad{flex-direction:column;justify-content:space-evenly}
+  #vPad.swap{flex-direction:column-reverse}
+  #mid{flex:0 0 auto;width:min(92vw,420px);max-width:none;grid-template-columns:repeat(3,1fr);order:-1}
+  #vPad.swap #mid{order:1}
+  #mid button{height:clamp(38px,6.5vh,60px)}
+  #turn{flex-direction:row;align-items:center;gap:10px}
+  #turn>span{flex:0 0 auto}
+  #move{--d:min(66vw,32vh)}
+  #act{--s:min(32vw,16vh)}
+}
+@media (orientation:landscape) and (max-width:700px){#mid button{font-size:11px}}
+
+/* ---- Wi-Fi ---- */
+#vWifi{overflow:auto;touch-action:pan-y;user-select:text;-webkit-user-select:text}
+form{width:100%;max-width:480px;margin:0 auto;padding:6px 16px 28px;display:flex;flex-direction:column;gap:12px;height:max-content}
+fieldset{border:2px solid var(--line);border-radius:10px;padding:8px 12px;margin:0;display:flex;flex-direction:column;gap:10px}
+form label{display:flex;align-items:center;gap:8px}
+form label.col{flex-direction:column;align-items:stretch;gap:5px}
+input[type=text],input[type=password]{width:100%;font:16px system-ui,sans-serif;padding:10px;border-radius:8px;border:2px solid var(--line);
+background:var(--panel);color:#fff}
+input:disabled{opacity:.4}
+input[type=radio],input[type=checkbox]{width:20px;height:20px;flex:0 0 auto;accent-color:var(--gold)}
+form button{font-size:16px;font-weight:bold;padding:11px;border:2px solid var(--line);border-radius:10px;background:var(--key);touch-action:manipulation}
+form button.main{background:var(--gold);color:var(--bg)}
+form button:disabled{opacity:.5}
+#home{display:flex;flex-direction:column;gap:10px}
+#list{display:flex;flex-direction:column;gap:6px}
+#list button{display:flex;justify-content:space-between;gap:10px;text-align:left;font-weight:normal;overflow-wrap:anywhere}
+#list span{opacity:.8;white-space:nowrap}
+.row{display:flex;gap:10px}.row button{flex:1}
+#msg{min-height:1.3em;font-weight:bold;white-space:pre-line}
+#msg.err{color:#ff8f75}#msg.ok{color:#8fcf7a}
+form small{opacity:.8;line-height:1.4}
+[hidden]{display:none!important}
+</style></head><body>
+<header>
+<button data-go="" id="tPad">PAD</button><button data-go="wifi" id="tWifi">WIFI</button>
+<span class="gap"></span>
+<button id="kind" class="pad"></button><button id="swap" class="pad">&#8644; <span data-t="swap"></span></button><button id="fs"></button><button id="refresh">&#8635;</button>
+<span id="st"></span>
+</header>
+
+<main id="vPad" class="view">
+<div id="move">
+<div id="stick"><div id="knob"></div></div>
+<div id="cross"><span></span><button data-b="0">&#9650;</button><span></span>
+<button data-b="2">&#9664;</button><span></span><button data-b="3">&#9654;</button>
+<span></span><button data-b="1">&#9660;</button><span></span></div>
+</div>
+<div id="mid">
+<button data-b="11" data-t="menu"></button>
+<button id="map" data-t="map"></button>
+<button data-b="8"><span data-t="weapon"></span><small data-t="weaponSub"></small></button>
+<button data-b="7" data-hold><span data-t="strafe"></span><small id="strafe"></small></button>
+<button data-b="9" id="next"><span data-t="item"></span><small data-t="itemNext"></small></button>
+<button data-b="10" id="item"><span data-t="item"></span><small data-t="itemUse"></small></button>
+<label id="turn"><span><span data-t="turnSpeed"></span><b id="turnValue"></b></span><input type="range" id="turnMax" min="30" max="100" step="5"></label>
+</div>
+<div id="act">
+<button data-b="12" id="down"><span data-t="fly"></span><small data-t="flyDown"></small></button><button data-b="6" id="jump"><span data-t="fly"></span><small data-t="flyUp"></small></button>
+<button data-b="5" id="use"><span data-t="use"></span><small data-t="useSub"></small></button><button data-b="4" class="fire"><span data-t="fire"></span><small data-t="fireSub"></small></button>
+</div>
+</main>
+
+<div id="vWifi" class="view"><form id="form" autocomplete="off">
+<small id="now"></small>
+<fieldset><legend data-t="mode"></legend>
+<label><input type="radio" name="own" value="0"> <span data-t="modeHome"></span></label>
+<label><input type="radio" name="own" value="1"> <span data-t="modeOwn"></span></label>
+</fieldset>
+<div id="home">
+<label class="col"><span data-t="ssid"></span><input type="text" id="ssid" maxlength="32" autocapitalize="off" spellcheck="false"></label>
+<button type="button" id="scan" data-t="scan"></button>
+<div id="list"></div>
+</div>
+<label class="col"><span data-t="password"></span><input type="password" id="pass" maxlength="63" autocomplete="new-password"></label>
+<label><input type="checkbox" id="showPass"> <span data-t="passwordShow"></span></label>
+<label><input type="checkbox" id="open"> <span data-t="open"></span></label>
+<label class="col"><span id="nameLabel"></span><input type="text" id="name" maxlength="32" autocapitalize="off" spellcheck="false"></label>
+<div id="msg"></div>
+<div class="row"><button class="main" id="save"></button><button type="button" id="restart" data-t="restart"></button></div>
+<small data-t="help"></small>
+</form></div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+// ---- napisy: element z data-t="klucz" dostaje tekst z pliku jezykowego ----
+const L=%LANGUAGE%;
+const t=(key,...values)=>(L[key]??key).replace(/\{(\d)\}/g,(m,i)=>values[i]);
+document.documentElement.lang=L.lang;
+document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+// Uklad przyciskow zalezy od gry. W Hexenie jest skok, w Hereticu lot (skrzydla) w gore i w dol.
+// Gry na silniku Dooma nie maja ani tego, ani przedmiotow. Menu gier (Multiloader) uzywa tylko galki i strzalu.
+function setGame(game){
+  const menu=game==='Multiloader',doom=!menu&&game!=='Hexen'&&game!=='Heretic',hold=document.querySelector('[data-hold]');
+  const label=(el,a,b)=>el.innerHTML='<span>'+t(a)+'</span>'+(b?'<small>'+t(b)+'</small>':'');
+  const show=(el,on)=>el.style.visibility=on?'':'hidden';
+  document.title=game;
+  if(game==='Hexen')label($('jump'),'jump');else label($('jump'),'fly','flyUp');
+  if(doom)label($('next'),'weapon','weaponPrev');else label($('next'),'item','itemNext');
+  if(doom)hold.before($('next'));else $('item').before($('next'));
+  hold.classList.toggle('wide',doom);
+  $('item').style.display=doom?'none':'';
+  show($('jump'),!doom&&!menu);show($('down'),game==='Heretic');
+  show($('use'),!menu);show($('mid'),!menu);
+}
+setGame(document.title);
+$('refresh').title=t('refresh');
+
+const UP=1,DOWN=2,LEFT=4,RIGHT=8,STRAFE=1<<7,MENU=1<<11;
+
+// ---- polaczenie: strona wysyla maske przyciskow (kolejnosc PORT_BTN_* z game_port.h) ----
+// Gdy palec jest na galce, po masce jest jeszcze predkosc obrotu od -100 (w lewo) do 100 (w prawo), np. "1 -35".
+// Gra bierze wtedy obrot z tej liczby, a bity LEWO i PRAWO sluza tylko w menu i do kroku w bok.
+let ws,sent='0',turn=0,held=0,dir=0,keys=0,strafe=0,map=false,finger=null;
+function mask(){
+  const m=held|dir|keys;
+  if(map)return STRAFE|MENU;            // gra otwiera mape tymi dwoma przyciskami naraz
+  return m&MENU?m&~STRAFE:m|strafe;     // samo MENU nie moze zmienic sie w mape
+}
+function state(){
+  const analog=finger!==null&&!((held|keys)&(LEFT|RIGHT));    // krzyzak i klawiatura skrecaja jak dotad
+  return mask()+(analog?' '+turn:'');
+}
+function send(force){
+  const s=state();
+  if(ws&&ws.readyState===1&&(force||s!==sent)){ws.send(s);sent=s;}
+}
+// Na pusta wiadomosc urzadzenie odpowiada nazwa dzialajacej gry. Brak odpowiedzi oznacza, ze uruchomilo
+// sie ponownie albo zniknelo z sieci. Przegladarka zauwazylaby to sama dopiero po kilkudziesieciu sekundach.
+let since=0,heard=0,retry;
+function connect(){
+  clearTimeout(retry);
+  if(ws){ws.onopen=ws.onmessage=ws.onclose=null;ws.close();}
+  offline();since=Date.now();heard=0;
+  ws=new WebSocket('ws://'+location.host+'/ws');
+  ws.onopen=()=>{$('st').textContent=t('online');$('st').className='on';send(true);ws.send('');};
+  ws.onmessage=e=>{heard=Date.now();if(e.data!==document.title){releaseAll();setGame(e.data);}};
+  ws.onclose=()=>{offline();retry=setTimeout(connect,1000);};
+}
+function offline(){$('st').textContent=t('offline');$('st').className='';}
+setInterval(()=>{
+  const now=Date.now();
+  if(ws.readyState===0?now-since>5000:heard&&now-heard>4000)connect();
+  else if(ws.readyState===1)ws.send('');
+},1000);
+$('refresh').onclick=()=>{$('refresh').classList.add('cur');setTimeout(()=>$('refresh').classList.remove('cur'),400);connect();};
+// Urzadzenie puszcza przyciski, gdy przez sekunde nic nie przyjdzie.
+setInterval(()=>{if(state()!=='0')send(true);},250);
+const buzz=()=>{if(navigator.vibrate)navigator.vibrate(12);};
+
+// ---- przyciski ----
+function press(el,change){
+  const set=on=>{if(on)buzz();change(on);send();};
+  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);set(true);e.preventDefault();});
+  for(const t of['pointerup','pointercancel'])el.addEventListener(t,()=>set(false));
+}
+function showStrafe(){
+  document.querySelector('[data-hold]').classList.toggle('on',!!strafe);
+  $('strafe').textContent=t(strafe?'on':'off');
+}
+document.querySelectorAll('[data-b]').forEach(el=>{
+  const bit=1<<el.dataset.b;
+  // Krok w bok przelacza sie dotknieciem, zeby prawy kciuk mogl strzelac.
+  if('hold' in el.dataset)press(el,on=>{if(on){strafe^=STRAFE;showStrafe();}});
+  else press(el,on=>{held=on?held|bit:held&~bit;el.classList.toggle('on',on);});
+});
+press($('map'),on=>{map=on;$('map').classList.toggle('on',on);});
+showStrafe();
+
+// ---- galka: chodzenie, menu i krok w bok w 8 kierunkach, obrot plynny (gdy ANALOG) ----
+const stick=$('stick'),knob=$('knob');
+const ANALOG=%ANALOG%;   // WEB_PAD_ANALOG w config.h
+const TURN_DEAD=.12;    // tyle wychylenia w bok nic nie robi, zeby dalo sie isc prosto
+function moveStick(e){
+  const r=stick.getBoundingClientRect(),R=r.width/2,max=R*.62;
+  let x=e.clientX-r.left-R,y=e.clientY-r.top-R;
+  const d=Math.hypot(x,y);
+  if(d>max){x*=max/d;y*=max/d;}
+  knob.style.transform='translate(calc(-50% + '+x+'px),calc(-50% + '+y+'px))';
+  const sector=(Math.round(Math.atan2(-y,x)/(Math.PI/4))+8)%8;
+  dir=d<R*.22?0:[RIGHT,UP|RIGHT,UP,UP|LEFT,LEFT,DOWN|LEFT,DOWN,DOWN|RIGHT][sector];
+  // Kwadrat wychylenia daje dokladne celowanie przy lekkim ruchu, a suwak ustala predkosc przy pelnym.
+  const side=Math.max(0,Math.abs(x)/max-TURN_DEAD)/(1-TURN_DEAD);
+  const max100=$('turnMax').value;
+  turn=ANALOG?Math.sign(x)*Math.ceil(side*side*max100):dir&RIGHT?+max100:dir&LEFT?-max100:0;
+  send();
+}
+function releaseStick(){finger=null;knob.style.transform='';dir=turn=0;send();}
+stick.addEventListener('pointerdown',e=>{if(finger!==null)return;finger=e.pointerId;stick.setPointerCapture(finger);buzz();moveStick(e);e.preventDefault();});
+stick.addEventListener('pointermove',e=>{if(e.pointerId===finger)moveStick(e);});
+for(const t of['pointerup','pointercancel'])stick.addEventListener(t,e=>{if(e.pointerId===finger)releaseStick();});
+
+// ---- klawiatura komputera ----
+const KEYS={ArrowUp:0,ArrowDown:1,ArrowLeft:2,ArrowRight:3,Control:4,Enter:4,' ':5,Backspace:5,j:6,k:12,w:8,e:9,q:10,Escape:11};
+function key(e,down){
+  if(view!=='')return;
+  const k=e.key.length===1?e.key.toLowerCase():e.key;
+  if(k==='Shift'){if(!e.repeat){strafe=down?STRAFE:0;showStrafe();}}
+  else if(k==='Tab')map=down;
+  else if(k in KEYS)keys=down?keys|1<<KEYS[k]:keys&~(1<<KEYS[k]);
+  else return;
+  e.preventDefault();send();
+}
+addEventListener('keydown',e=>key(e,true));
+addEventListener('keyup',e=>key(e,false));
+
+function releaseAll(){
+  held=keys=strafe=0;map=false;
+  document.querySelectorAll('.on:not(#st)').forEach(el=>el.classList.remove('on'));
+  showStrafe();releaseStick();
+}
+addEventListener('blur',releaseAll);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll();});
+addEventListener('contextmenu',e=>{if(view==='')e.preventDefault();});
+
+// ---- widoki: przelaczane bez przeladowania, wiec pelny ekran zostaje ----
+let view='';
+function show(name,push){
+  releaseAll();
+  view=name==='wifi'?'wifi':'';
+  $('vPad').classList.toggle('show',view==='');
+  $('vWifi').classList.toggle('show',view==='wifi');
+  $('tPad').classList.toggle('cur',view==='');
+  $('tWifi').classList.toggle('cur',view==='wifi');
+  document.querySelectorAll('header .pad').forEach(b=>b.hidden=view!=='');
+  if(view==='wifi')loadWifi();
+  if(push)history.pushState(null,'','/'+view);
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go,true));
+addEventListener('popstate',()=>show(location.pathname.slice(1)));
+
+// ---- uklad pada, zapamietany w przegladarce ----
+const saved=k=>{try{return localStorage.getItem(k)==='1';}catch(e){return false;}};
+function layout(cls,on){
+  $('vPad').classList.toggle(cls,on);
+  $('kind').textContent=$('vPad').classList.contains('cross')?t('stick'):t('cross');
+  try{localStorage.setItem(cls,on?'1':'0');}catch(e){}
+}
+layout('swap',saved('swap'));layout('cross',saved('cross'));
+$('swap').onclick=()=>layout('swap',!$('vPad').classList.contains('swap'));
+$('kind').onclick=()=>{releaseAll();layout('cross',!$('vPad').classList.contains('cross'));};
+
+// ---- czulosc obrotu, zapamietana w przegladarce ----
+const showTurn=()=>$('turnValue').textContent=$('turnMax').value+'%';
+try{$('turnMax').value=localStorage.getItem('turn')||70;}catch(e){$('turnMax').value=70;}
+$('turnMax').oninput=()=>{showTurn();try{localStorage.setItem('turn',$('turnMax').value);}catch(e){}};
+showTurn();
+
+const root=document.documentElement;
+$('fs').hidden=!root.requestFullscreen;
+const fsLabel=()=>$('fs').textContent=t(document.fullscreenElement?'fullscreenExit':'fullscreen');
+fsLabel();
+document.addEventListener('fullscreenchange',fsLabel);
+$('fs').onclick=async()=>{
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else{await root.requestFullscreen();await screen.orientation.lock('landscape');}
+  }catch(e){}       // blokady obrotu nie ma np. na komputerze
+};
+
+// ---- ustawienia Wi-Fi ----
+let cfg=null;
+const own=()=>document.querySelector('[name=own]:checked').value==='1';
+const say=(text,cls)=>{$('msg').textContent=text;$('msg').className=cls||'';};
+function fillWifi(){
+  const o=own(),known=o?cfg.own_password:cfg.password;
+  $('home').hidden=o;
+  $('nameLabel').textContent=t(o?'nameOwn':'nameHome');
+  $('save').textContent=t(o?'saveOwn':'saveHome');
+  $('open').checked=!known&&(o||cfg.ssid!=='');
+  $('pass').value='';
+  passState();
+}
+function passState(){
+  const o=own(),known=o?cfg.own_password:cfg.password&&$('ssid').value===cfg.ssid;
+  $('pass').disabled=$('open').checked;
+  $('pass').placeholder=$('open').checked?'':t(known?'passwordKeep':'passwordHint');
+}
+async function loadWifi(){
+  say(t('loading'));
+  try{
+    cfg=await(await fetch('/api/wifi',{cache:'no-store'})).json();
+    document.querySelector('[name=own][value="'+(cfg.own?1:0)+'"]').checked=true;
+    $('ssid').value=cfg.ssid;$('name').value=cfg.name;$('now').textContent=t(...cfg.now);
+    fillWifi();say('');
+  }catch(e){cfg=null;say(t('errLoad'),'err');}
+}
+document.querySelectorAll('[name=own]').forEach(r=>r.onchange=()=>{if(cfg)fillWifi();});
+$('open').onchange=$('ssid').oninput=()=>{if(cfg)passState();};
+$('showPass').onchange=e=>$('pass').type=e.target.checked?'text':'password';
+$('scan').onclick=async()=>{
+  $('scan').disabled=true;$('scan').textContent=t('scanning');$('list').replaceChildren();say('');
+  try{
+    const r=await fetch('/api/scan',{cache:'no-store'});
+    if(!r.ok)throw new Error(await r.text());
+    const nets=await r.json();
+    if(!nets.length)say(t('scanNone'),'err');
+    for(const n of nets){
+      const b=document.createElement('button'),s=document.createElement('span');
+      b.type='button';b.textContent=n.ssid;
+      s.textContent=(n.open?t('scanOpen')+', ':'')+n.rssi+' dBm';
+      b.append(s);
+      b.onclick=()=>{$('ssid').value=n.ssid;$('open').checked=n.open;if(cfg)passState();$('list').replaceChildren();if(!n.open)$('pass').focus();};
+      $('list').append(b);
+    }
+  }catch(e){say(t(e instanceof TypeError?'errConnection':e.message),'err');}
+  $('scan').disabled=false;$('scan').textContent=t('scan');
+};
+$('form').onsubmit=async e=>{
+  e.preventDefault();
+  if(!cfg)return;
+  const o=own(),name=$('name').value.trim(),body=new URLSearchParams({own:o?1:0,name,ssid:$('ssid').value,
+    open:$('open').checked?1:0,password:$('open').checked?'':$('pass').value});
+  say(t('saving'));
+  try{
+    const r=await fetch('/api/wifi',{method:'POST',body});
+    if(!r.ok)throw new Error(await r.text());
+    say(o?t('savedOwn',name):t('savedHome',$('ssid').value),'ok');
+  }catch(e){say(t(e instanceof TypeError?'errConnection':e.message),'err');}
+};
+$('restart').onclick=async()=>{
+  if(!confirm(t('restartAsk')))return;
+  try{await fetch('/api/restart',{method:'POST'});}catch(e){}
+  say(t('restarting'),'ok');
+};
+
+connect();
+show(location.pathname.slice(1));
+</script></body></html>

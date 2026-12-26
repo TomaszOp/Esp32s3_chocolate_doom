@@ -1,0 +1,11 @@
+# Podzial flash dla env:multiloader. Pojedyncze gry uzywaja partitions.csv.
+# Name,   Type, SubType, Offset,   Size
+nvs,      data, nvs,     0x9000,   0x6000
+phy_init, data, phy,     0xf000,   0x1000
+# Menu wyboru gry
+factory,  app,  factory, 0x10000,  0x140000
+# Program wybranej gry, kopiowany z karty SD
+ota_0,    app,  ota_0,   0x150000, 2M
+otadata,  data, ota,     0x350000, 0x2000
+# Kopia grafiki i dzwiekow z WAD-u gry, tworzona przez gre przy pierwszym uruchomieniu.
+wad,      data, 0x40,    0x360000, 0xCA0000

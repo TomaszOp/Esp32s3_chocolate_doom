@@ -1,0 +1,12 @@
+.pio/
+managed_components/
+sdkconfig.*
+!sdkconfig.defaults
+!sdkconfig.multi.defaults
+*.wad
+*.WAD
+wad/
+
+
+sdcard/
+
