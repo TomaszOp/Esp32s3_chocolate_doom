@@ -35,6 +35,7 @@
 #include "game_port.h"
 #include "language.h"
 #include "lwip/sockets.h"
+#include "version.h"
 #include "wifi.h"
 
 /**
@@ -76,6 +77,10 @@ static const char *TAG = "www";
 /// @brief Place in the page where the name of the game is inserted. \n
 /// Miejsce w stronie, w które wstawiana jest nazwa gry.
 #define GAME_MARK           "%GAME%"
+
+/// @brief Place in the page where the program version is inserted. \n
+/// Miejsce w stronie, w które wstawiana jest wersja programu.
+#define VERSION_MARK        "%VERSION%"
 
 /// @brief Place in the page where WEB_PAD_ANALOG is inserted. \n
 /// Miejsce w stronie, w które wstawiane jest WEB_PAD_ANALOG.
@@ -240,8 +245,8 @@ static void on_close(httpd_handle_t server, int socket)
 }
 
 /**
- * @brief Sends the page with the game name, texts and settings inserted (GET / and /wifi). \n
- *        Wysyła stronę ze wstawioną nazwą gry, napisami i ustawieniami (GET / i /wifi).
+ * @brief Sends the page with the game name, version, texts and settings inserted (GET / and /wifi). \n
+ *        Wysyła stronę ze wstawioną nazwą gry, wersją, napisami i ustawieniami (GET / i /wifi).
  *
  * @param[in] req HTTP request. \n
  *                Żądanie HTTP.
@@ -258,6 +263,11 @@ static esp_err_t on_page(httpd_req_t *req)
     httpd_resp_sendstr_chunk(req, GAME_NAME);
 
     const char *rest = mark + strlen(GAME_MARK);
+    mark = strstr(rest, VERSION_MARK);
+    httpd_resp_send_chunk(req, rest, mark - rest);
+    httpd_resp_sendstr_chunk(req, PROGRAM_VERSION);
+
+    rest = mark + strlen(VERSION_MARK);
     mark = strstr(rest, LANGUAGE_MARK);
     httpd_resp_send_chunk(req, rest, mark - rest);
     httpd_resp_sendstr_chunk(req, language_json);

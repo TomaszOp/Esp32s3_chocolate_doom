@@ -5,15 +5,16 @@ Play the original Doom from 1993, Doom II or Heretic from 1994, Hexen from 1995,
 
 <img src="images/freedoom1-title.png" width="280" alt="Freedoom: Phase 1 title screen"> <img src="images/freedoom2-title.png" width="280" alt="Freedoom: Phase 2 title screen">
 
-**English** | [Polski](README.pl.md) | Technical description: [SOURCE.md](SOURCE.md)
+**English** | [Polski](README.pl.md) | Technical description: [SOURCE.md](SOURCE.md) | [Changelog](CHANGELOG.md)
 
 ## What it does
 
 - Runs the full games Hexen, Heretic, Doom, Doom II, TNT: Evilution, The Plutonia Experiment and Freedoom (Phase 1 and Phase 2) at the original resolution of 320x200. Hexen and Heretic reach about 34 frames per second (all games are limited to 35).
 - One project contains all eight games. You [choose the game](#choosing-the-game) when uploading the program.
 - The optional [multiloader](#multiloader) shows a menu after power-on and runs any of the eight games from the SD card, without a computer.
-- Shows the picture on an ILI9341 or ST7789 display (320x240).
-- Plays sound effects and music through a MAX98357 amplifier. The music comes from an emulated AdLib (OPL2) card.
+- Runs on [two boards](#choosing-the-board): an ESP32-S3 N16R8 with separate modules or the Waveshare ESP32-S3-Touch-LCD-1.54, which has everything built in.
+- Shows the picture on an ILI9341 or ST7789 display. [Scales and rotates it](#picture-scaling-and-rotation) for displays of another size or position.
+- Plays sound effects and music through a MAX98357 amplifier or an ES8311 codec. The music comes from an emulated AdLib (OPL2) card.
 - Can be controlled in three ways, also at the same time: from a web page on a phone, with physical buttons and from the serial console.
 - Keeps saved games and settings on the SD card. Settings changed in the menu are saved by themselves.
 - Connects to your home Wi-Fi network or creates its own.
@@ -35,17 +36,83 @@ Network game is not supported.
 
 ## What you need
 
+One of two sets of hardware:
+
+**Waveshare ESP32-S3-Touch-LCD-1.54:** the board with a speaker connected. The display, microSD card reader, sound and three buttons are built in, so there is no soldering.
+
+**An ESP32-S3 with separate modules:**
+
 - An ESP32-S3 **N16R8** board: 16 MB of flash and 8 MB of octal PSRAM. Smaller versions will not work.
 - An ILI9341 or ST7789 display with a 4-wire SPI interface, 320x240 (often described as 240x320).
-- An SD card reader with an SPI interface and a card formatted as FAT32 (exFAT does not work).
+- An SD card reader with an SPI interface.
 - A MAX98357 I2S amplifier and a speaker.
 - Up to 12 push buttons, optional.
+
+In both cases also:
+
+- An SD card formatted as FAT32 (exFAT does not work).
 - The data file from your own copy of the game: `hexen.wad` (tested with version 1.1, 20,083,672 bytes), `heretic.wad` (tested with Shadow of the Serpent Riders, 14,189,976 bytes), `doom.wad` (tested with The Ultimate Doom, 12,408,292 bytes), `doom2.wad` (tested with version 1.666, 14,943,400 bytes), `tnt.wad` (tested on a computer with version 1.9, 18,195,736 bytes) or `plutonia.wad` (tested on a computer with version 1.9, 17,420,824 bytes). The files are not part of this project.
 - For Freedoom: `freedoom1.wad` (Phase 1) or `freedoom2.wad` (Phase 2) from the free [Freedoom 0.13.0](https://github.com/freedoom/freedoom/releases/tag/v0.13.0) package. Tested on a computer. Older versions may not work.
 
+## Choosing the board
+
+One setting at the beginning of [`include/config.h`](include/config.h) selects the board:
+
+```c
+#define BOARD                       ESP32S3_TOUCH_LCD_1_54
+```
+
+| | `ESP32S3N16R8` (default) | `ESP32S3_TOUCH_LCD_1_54` |
+|---|---|---|
+| Hardware | N16R8 board and separate modules | Waveshare ESP32-S3-Touch-LCD-1.54 |
+| Display | ILI9341 or ST7789, 320x240 | ST7789, 240x240 |
+| Picture | not scaled | scaled to 240x180 |
+| Sound | MAX98357 | ES8311 codec |
+| Buttons | up to 12, connected to pins | 3 built in |
+| Wiring | [see the tables below](#wiring) | not needed |
+
+The board setting also selects its pins, display, sound and buttons. It is built into every program, so after changing it build all games and the multiloader again. Do not mix `.bin` files built for different boards on one card, because their pins differ. The WAD files and saved games are shared.
+
+### Waveshare ESP32-S3-Touch-LCD-1.54
+
+1. Set `BOARD` as above.
+2. Connect the speaker to the connector on the board, if it is not connected yet.
+3. Insert a microSD card with the WAD files and connect the board with a USB cable.
+4. [Upload the program](#uploading-the-program) and open the [web pad](#web-page). It is the main way to control the games on this board.
+
+Three built-in buttons add to the pad:
+
+| Button | GPIO | Setting | In the game | In the game menu | In the multiloader |
+|---|---|---|---|---|---|
+| BOOT | 0 | `BTN_PIN_LEFT` | turn left | left | previous game |
+| PLUS | 4 | `BTN_PIN_FIRE` | attack | select | run the game |
+| PWR | 5 | `BTN_PIN_MENU` | open the menu | close the menu | |
+
+- The other `BTN_PIN_...` are `-1`, which means no button. To change what the buttons do, put the numbers 0, 4 and 5 at other functions and `-1` at the unused ones. The other pins of this board are taken.
+- These buttons are enough to choose a game in the multiloader, because the list of games wraps around. In the game menu, up and down need the web pad.
+- Do not hold BOOT during power-on or reset, because the upload mode starts instead of the game.
+- The touch panel, microphones, motion sensor and battery power are not supported. Power the board through USB.
+
+### Picture scaling and rotation
+
+Each board has its own picture settings in `config.h`.
+
+**Scaling.** `LCD_SCALING` set to `1` scales the picture to `LCD_PICTURE_WIDTH` x `LCD_PICTURE_HEIGHT` and puts it in the middle of the display. The original proportions are 4:3, for example 240x180. With `0` the picture is not scaled and the scaling code is not in the program at all. A display other than 320x240 needs `1`.
+
+**Rotation.** `LCD_ROTATION` rotates the picture clockwise:
+
+| Value | Picture |
+|---|---|
+| `LCD_ROTATE_0` | not rotated |
+| `LCD_ROTATE_90` | quarter turn right |
+| `LCD_ROTATE_180` | upside down |
+| `LCD_ROTATE_270` | quarter turn left |
+
+On a 320x240 display the rotations 90 and 270 give a vertical screen. They need `LCD_SCALING` set to `1` and a narrower picture, for example 240x180.
+
 ## Wiring
 
-These are the default pins. All of them can be changed in [`include/config.h`](include/config.h). Connect the grounds (GND) of all modules together.
+This part is about the `ESP32S3N16R8` board with separate modules. These are the default pins. All of them can be changed in [`include/config.h`](include/config.h). Connect the grounds (GND) of all modules together.
 
 ### ILI9341 or ST7789 display
 
@@ -115,7 +182,7 @@ Each button connects its GPIO to GND. No resistors are needed.
 - STRAFE + MENU shows the map.
 - In Heretic STRAFE + JUMP flies down. Flying works after using the Wings of Wrath.
 - On the title screen and during the demo any button opens the menu.
-- If you do not have buttons, set `BUTTONS_ENABLED` to `false`.
+- If you do not have buttons, set `BUTTONS_ENABLED` to `false`. If you do not have one of them, set its pin to `-1`.
 
 ## Configuration
 
@@ -123,14 +190,16 @@ All settings are in [`include/config.h`](include/config.h). Upload the program a
 
 | Setting | Meaning |
 |---|---|
-| `LCD_PIN_...`, `SD_PIN_...`, `I2S_PIN_...`, `BTN_PIN_...` | pin numbers |
+| `BOARD` | [board model](#choosing-the-board): `ESP32S3N16R8` (default) or `ESP32S3_TOUCH_LCD_1_54` |
+| `LCD_PIN_...`, `SD_PIN_...`, `I2S_PIN_...`, `BTN_PIN_...` | pin numbers, `BTN_PIN_...` set to `-1` = no button |
 | `LCD_DRIVER` | display type: `LCD_ILI9341` or `LCD_ST7789` |
-| `LCD_ROTATE_180` | picture rotated by 180 degrees |
+| `LCD_SCALING`, `LCD_PICTURE_WIDTH`, `LCD_PICTURE_HEIGHT`, `LCD_ROTATION` | [picture scaling and rotation](#picture-scaling-and-rotation) |
 | `LCD_COLOR_BGR`, `LCD_INVERT_COLORS` | change them if the colors are wrong |
 | `WIFI_ENABLED`, `WIFI_SSID`, `WIFI_PASSWORD` | Wi-Fi and your home network |
 | `WEB_LANGUAGE` | language of the web page and of the multiloader menu: `PL` (Polish), `EN` (English), `ES` (Spanish), `CS` (Czech), `FR` (French), `DE` (German) or `RU` (Russian). The console always prints in English |
 | `WEB_PAD_ANALOG` | `true` = analog stick on the web pad: a slight tilt turns slowly, a full tilt fast; `false` = every tilt turns at the same speed. The turn speed slider on the page works in both cases. |
 | `BUTTONS_ENABLED` | physical buttons |
+| `SOUND_DRIVER` | sound chip: `SOUND_MAX98357` or `SOUND_ES8311`, set together with the board |
 | `SOUND_VOLUME`, `MUSIC_ENABLED` | overall volume and music |
 | `HEXEN_WAD_PATH`, `HERETIC_WAD_PATH`, `DOOM_WAD_PATH`, `DOOM2_WAD_PATH`, `TNT_WAD_PATH`, `PLUTONIA_WAD_PATH`, `FREEDOOM1_WAD_PATH`, `FREEDOOM2_WAD_PATH` | data files on the card |
 | `LOG_MEMORY`, `LOG_CPU` | statistics in the console |
@@ -141,7 +210,7 @@ Every field is described in [SOURCE.md](SOURCE.md#config-en). Do not publish `co
 
 1. Install [Visual Studio Code](https://code.visualstudio.com/) with the [PlatformIO](https://platformio.org/install/ide?install=vscode) extension.
 2. Open the project directory. The Chocolate Doom sources must be in the `chocolate-doom-chocolate-doom-3.1.1` directory inside it. If they are missing, download the [3.1.1 release sources](https://github.com/chocolate-doom/chocolate-doom/releases/tag/chocolate-doom-3.1.1) and unpack them there.
-3. Check the pins and settings in `include/config.h`.
+3. In `include/config.h` set [your board](#choosing-the-board) and check the other settings.
 4. Copy the WAD files of the games you want, for example `hexen.wad` or `freedoom1.wad`, to the main directory of the SD card and insert the card.
 5. Connect the board with a USB cable, [choose the game](#choosing-the-game) and click **Upload** in PlatformIO, or run one of these commands:
 
@@ -157,7 +226,7 @@ Every field is described in [SOURCE.md](SOURCE.md#config-en). Do not publish `co
    ```
 
    The first build takes longer, because PlatformIO downloads ESP-IDF.
-6. If the upload does not start, hold the BOOT button, press RESET, release BOOT and try again.
+6. If the upload does not start, hold the BOOT button, press RESET, release BOOT and try again. On the Waveshare board unplug the USB cable and plug it in again while holding BOOT.
 
 On the first start the program copies graphics and sounds from the card to flash. This takes about 1-3 minutes, and a bar at the bottom of the title picture shows the progress. Later starts skip this step. The card must stay in the reader during the game.
 
@@ -235,6 +304,7 @@ Doom and the other games on its engine have no jumping, flying or inventory. The
 - The buttons at the top switch between stick and d-pad, swap the sides and turn on full screen. The browser remembers the layout.
 - The TURN SPEED slider changes only turning with the stick. Walking, stepping sideways, the d-pad and physical buttons keep their speed. The browser remembers the setting, 70% at first. 100% is the full running turn speed of the game.
 - The page arranges its buttons for the running game by itself, also when the multiloader starts another game or returns to the menu. This takes a few seconds. The &#8635; button connects to the device again at once.
+- The bottom of the page shows the program version.
 - "online" means that the page is connected to the device. If the phone loses the connection, the buttons are released after one second.
 - On a computer the page also reads the keyboard: arrows, Ctrl or Enter = FIRE, Space or Backspace = USE, J = JUMP (in Heretic J = FLY up, K = FLY down), Shift (held) = STRAFE, W = WEAPON, E = ITEM next (in Doom previous weapon), Q = ITEM use, Tab = MAP, Esc = MENU.
 
@@ -293,8 +363,11 @@ The lines show the frame rate and free game memory, the load of cores 0 and 1 di
 | A game is not in the multiloader menu | its WAD file must be in the main directory of the card and must have the name from `config.h` |
 | `The program file is damaged` | build the game again and copy its `.bin` file to the card once more |
 | `libhexen.a: No such file` or a similar error after an update of the project | delete the `.pio/build` directory and build again |
-| White or black screen | check `LCD_DRIVER`, the display wiring and the RESET pin |
-| The picture is upside down | change `LCD_ROTATE_180` |
+| White or black screen | check `BOARD`, `LCD_DRIVER`, the display wiring and the RESET pin |
+| A game from the card does not start after changing the board | its `.bin` file is for the other board, build it again and copy it to the card |
+| The build stops with the error `needs LCD_SCALING 1` | the size or rotation of the display needs [scaling](#picture-scaling-and-rotation) |
+| There is no sound and the console shows `Sound disabled` | the sound chip did not start, check `BOARD` and `SOUND_DRIVER` |
+| The picture is upside down or on its side | change `LCD_ROTATION` |
 | The picture is a mirror image | change `LCD_MIRROR_X` in the block of your display |
 | Red and blue are swapped | change `LCD_COLOR_BGR` in the block of your display |
 | The picture looks like a negative | change `LCD_INVERT_COLORS` in the block of your display |

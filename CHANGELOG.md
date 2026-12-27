@@ -1,0 +1,40 @@
+# Changelog
+
+**English** | [Polski](CHANGELOG.PL.md)
+
+The program version is in [`include/version.h`](include/version.h). The web page shows it at the bottom.
+
+## 1.0.1
+
+Support for the **Waveshare ESP32-S3-Touch-LCD-1.54** board. It has the display, microSD card reader, sound and buttons built in, so it needs no wiring. How to use it: [README](README.md#waveshare-esp32-s3-touch-lcd-154).
+
+Added:
+
+- **Board selection.** `BOARD` in `config.h` selects `ESP32S3N16R8` or `ESP32S3_TOUCH_LCD_1_54`, together with the pins, display, sound and buttons of that board.
+- **Display of the new board.** ST7789, 240x240 pixels.
+- **Picture scaling.** `LCD_SCALING` fits the picture to a display other than 320x240. On the new board it is 240x180, in the middle of the display. When scaling is off, its code is not in the program.
+- **Picture rotation.** `LCD_ROTATION` rotates the picture by 0, 90, 180 or 270 degrees, separately for each board. It replaces the earlier setting, which could only turn the picture upside down.
+- **SD card of the new board.** The built-in microSD card reader works through SPI.
+- **Sound through the ES8311 codec.** `SOUND_DRIVER` selects the sound chip: MAX98357 or ES8311.
+- **Built-in buttons.** On the new board BOOT is LEFT, PLUS is FIRE and PWR is MENU.
+- **Buttons can be left out one by one.** A button with its pin set to `-1` is not used.
+- **Program version** in `include/version.h` and at the bottom of the web page.
+
+Fixed:
+
+- The MENU button, both the physical one and the one on the web pad, opened the game menu but did not close it.
+
+The settings of the ESP32-S3 N16R8 board stay as they were.
+
+## 1.0.0
+
+First version, for the **ESP32-S3 N16R8** board with separate modules.
+
+- Eight games on the Chocolate Doom 3.1.1 engines: Hexen, Heretic, Doom, Doom II, TNT: Evilution, The Plutonia Experiment and Freedoom (Phase 1 and Phase 2).
+- Multiloader: a menu that runs the games from the SD card, without a computer.
+- Picture on an ILI9341 or ST7789 display, 320x240.
+- Sound effects and music (emulated AdLib card) through a MAX98357 amplifier.
+- Control from a web page on a phone, with up to 12 physical buttons and from the serial console.
+- Saved games and settings on the SD card.
+- Home Wi-Fi network or the device's own network, set up on the web page. The page is available in seven languages.
+- Frame rate, core load and free memory in the console.

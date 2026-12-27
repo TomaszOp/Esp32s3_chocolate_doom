@@ -1,7 +1,7 @@
 /**
  * @file
- * @brief Tasks that mix sound and music and send them to the MAX98357 (core 1). \n
- *        Zadania, które miksują dźwięk z muzyką i wysyłają je do MAX98357 (rdzeń 1).
+ * @brief Tasks that mix sound and music and send them to the amplifier or codec (core 1). \n
+ *        Zadania, które miksują dźwięk z muzyką i wysyłają je do wzmacniacza lub kodeka (rdzeń 1).
  */
 
 #include "audio.h"
@@ -17,6 +17,9 @@
 #include "freertos/stream_buffer.h"
 #include "freertos/task.h"
 #include "game_port.h"
+#if SOUND_DRIVER == SOUND_ES8311
+#include "es8311.h"
+#endif
 
 /// @brief Samples computed at a time, about 12 ms. \n
 /// Liczba próbek liczonych naraz, ok. 12 ms.
@@ -173,7 +176,11 @@ esp_err_t audio_init(void)
         .clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(GAME_SOUND_RATE),
         .slot_cfg = I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_STEREO),
         .gpio_cfg = {
+#if SOUND_DRIVER == SOUND_ES8311
+            .mclk = I2S_PIN_MCLK,
+#else
             .mclk = I2S_GPIO_UNUSED,
+#endif
             .bclk = I2S_PIN_BCLK,
             .ws = I2S_PIN_LRC,
             .dout = I2S_PIN_DIN,
@@ -182,6 +189,9 @@ esp_err_t audio_init(void)
     };
     ESP_RETURN_ON_ERROR(i2s_channel_init_std_mode(channel, &std), TAG, "I2S mode");
     ESP_RETURN_ON_ERROR(i2s_channel_enable(channel), TAG, "I2S start");
+#if SOUND_DRIVER == SOUND_ES8311
+    ESP_RETURN_ON_ERROR(es8311_start(), TAG, "ES8311");
+#endif
 
     lock = xSemaphoreCreateMutex();
     music_lock = xSemaphoreCreateRecursiveMutex();

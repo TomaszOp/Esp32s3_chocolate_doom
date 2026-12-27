@@ -1,7 +1,7 @@
 /**
  * @file
- * @brief Sound output through the MAX98357 amplifier. \n
- *        Wyjście dźwięku przez wzmacniacz MAX98357.
+ * @brief Sound output through the chip chosen in config.h. \n
+ *        Wyjście dźwięku przez układ wybrany w config.h.
  */
 
 #pragma once

@@ -21,6 +21,7 @@ header .gap{flex:1}
 #st{font-size:13px;color:#e07a5f;min-width:52px;text-align:right}
 #st.on{color:#8fcf7a}
 @media (max-width:480px){header{gap:4px;padding:4px}header button{font-size:12px;padding:6px}#st{min-width:0;font-size:11px}#swap span{display:none}}
+footer{flex:0 0 auto;padding:1px 8px;font-size:11px;line-height:1.2;text-align:center;opacity:.6}
 .view{display:none;flex:1;min-height:0}
 .view.show{display:flex}
 
@@ -138,6 +139,8 @@ form small{opacity:.8;line-height:1.4}
 <div class="row"><button class="main" id="save"></button><button type="button" id="restart" data-t="restart"></button></div>
 <small data-t="help"></small>
 </form></div>
+
+<footer>v%VERSION%</footer>
 
 <script>
 const $=id=>document.getElementById(id);

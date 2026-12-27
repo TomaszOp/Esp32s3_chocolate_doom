@@ -18,10 +18,28 @@
 /// Wysokość pełnego obrazu rysowanego przez program, taka sama na każdym ekranie.
 #define SCREEN_HEIGHT   240
 
-/// @brief 1 when the display has another resolution than the picture. Only then the scaling code is
-/// compiled. \n
-/// 1, gdy ekran ma inną rozdzielczość niż obraz. Tylko wtedy kompilowany jest kod skalowania.
-#define LCD_SCALED      (LCD_WIDTH != SCREEN_WIDTH || LCD_HEIGHT != SCREEN_HEIGHT)
+#if LCD_ROTATION == LCD_ROTATE_0 || LCD_ROTATION == LCD_ROTATE_180
+/// @brief Display width after the rotation from LCD_ROTATION. \n
+/// Szerokość ekranu po obrocie z LCD_ROTATION.
+#define DISPLAY_WIDTH   LCD_WIDTH
+
+/// @brief Display height after the rotation from LCD_ROTATION. \n
+/// Wysokość ekranu po obrocie z LCD_ROTATION.
+#define DISPLAY_HEIGHT  LCD_HEIGHT
+#elif LCD_ROTATION == LCD_ROTATE_90 || LCD_ROTATION == LCD_ROTATE_270
+#define DISPLAY_WIDTH   LCD_HEIGHT
+#define DISPLAY_HEIGHT  LCD_WIDTH
+#else
+#error "Unknown LCD_ROTATION / Nieznany LCD_ROTATION"
+#endif
+
+#if LCD_SCALING
+#if LCD_PICTURE_WIDTH > DISPLAY_WIDTH || LCD_PICTURE_HEIGHT > DISPLAY_HEIGHT
+#error "LCD_PICTURE_WIDTH x LCD_PICTURE_HEIGHT is larger than the display / jest wieksze niz ekran"
+#endif
+#elif DISPLAY_WIDTH != SCREEN_WIDTH || DISPLAY_HEIGHT != SCREEN_HEIGHT
+#error "This display size or rotation needs LCD_SCALING 1 / Ten rozmiar lub obrot ekranu wymaga LCD_SCALING 1"
+#endif
 
 /// @brief Game picture width in pixels. \n
 /// Szerokość obrazu gry w pikselach.

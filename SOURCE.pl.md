@@ -99,7 +99,7 @@ Pozostałe moduły, czyli ekran, dźwięk, karta SD i Wi-Fi, są takie same we w
 | Menu gier | `menu.c`, `slot.c`, `text.c` | Multiloader: wybór gry, kopiowanie jej programu do flash i uruchamianie. |
 | Połączenie z silnikiem | `port.c`, `game_port.h` | Łączy silnik z pozostałymi modułami. |
 | Ekran | `lcd.c`, `i_video_esp.c` | Klatki, paleta, wysyłanie obrazu do ekranu. |
-| Dźwięk i muzyka | `audio.c`, `i_sound_esp.c`, `i_music_esp.c`, `opl_esp.c`, `dbopl` | Miksowanie efektów, emulacja OPL2, wyjście do MAX98357. |
+| Dźwięk i muzyka | `audio.c`, `i_sound_esp.c`, `i_music_esp.c`, `opl_esp.c`, `dbopl` | Miksowanie efektów, emulacja OPL2, wyjście do MAX98357 albo ES8311. |
 | Dane gry | `sdcard.c`, `wad.c`, `wadpack.c`, `wadflash.c`, `w_file_esp.c`, `file_read.c` | Karta SD, odczyt WAD-u i jego kopia we flash. |
 | Wejście | `buttons.c`, `webpad.c`, `i_input_esp.c` | Przyciski, pad WWW i konsola zamieniane na zdarzenia gry. |
 | Wi-Fi | `wifi.c` | Sieć domowa, własna sieć, ustawienia zapisane w NVS. |
@@ -151,6 +151,7 @@ W wewnętrznym RAM-ie są: bufor obrazu, bufory DMA, stosy zadań i zmienne uży
 |---|---|
 | `README.md`, `README.pl.md` | Opis funkcjonalny po angielsku i po polsku: podłączenie, sterowanie, wgrywanie. |
 | `SOURCE.md`, `SOURCE.pl.md` | Ten opis po angielsku i po polsku. |
+| `CHANGELOG.md`, `CHANGELOG.PL.md` | Zmiany w kolejnych wersjach, po angielsku i po polsku. |
 | `platformio.ini` | Ustawienia PlatformIO: gry, płytka, framework, rozmiar flash, monitor. |
 | `partitions.csv`, `partitions_multi.csv` | Podział pamięci flash: dla pojedynczej gry i dla programu multiloader. |
 | `sdkconfig.defaults` | Ustawienia ESP-IDF: PSRAM, cache, bufory Wi-Fi. |
@@ -163,13 +164,15 @@ W wewnętrznym RAM-ie są: bufor obrazu, bufory DMA, stosy zadań i zmienne uży
 | `LICENSE` | Licencja projektu: GNU GPL w wersji 2. |
 | `licenses` | Teksty licencji czcionki DejaVu i Freedooma. |
 | `include/config.h` | Ustawienia, opisane [niżej](#config-pl). |
+| `include/version.h` | Wersja programu, pokazywana na dole strony WWW. |
 
 ### `src`: sprzęt i uruchamianie
 
 | Plik | Zawartość |
 |---|---|
 | `main.c` | Hexen, Heretic, Doom i inne gry na ESP32-S3: uruchomienie sprzętu i start gry. |
-| `audio.c`, `audio.h` | Zadania, które miksują dźwięk z muzyką i wysyłają je do MAX98357 (rdzeń 1). |
+| `audio.c`, `audio.h` | Zadania, które miksują dźwięk z muzyką i wysyłają je do wzmacniacza lub kodeka (rdzeń 1). |
+| `es8311.c`, `es8311.h` | Konfiguracja kodeka ES8311, tylko dla płytek, które go mają. |
 | `buttons.c`, `buttons.h` | Odczyt fizycznych przycisków z eliminacją drgań styków. |
 | `cpuload.c`, `cpuload.h` | Obciążenie rdzeni liczone z liczników czasu pracy FreeRTOS. |
 | `language.c`, `language.h` | Napisy w języku wybranym w config.h. |
@@ -240,7 +243,17 @@ Plik to [`include/config.h`](include/config.h). Po zmianie skompiluj i wgraj pro
 
 Tych GPIO nie używaj na module N16R8: 26-32 (flash), 33-37 (oktalny PSRAM), 19 i 20 (USB), 43 i 44 (port szeregowy). Piny 0, 3, 45 i 46 układ czyta przy starcie, więc trzeba z nimi uważać.
 
+#### Płytka
+
+| Pole | Domyślnie | Znaczenie |
+|---|---|---|
+| `BOARD` | `ESP32S3N16R8` | Model płytki: `ESP32S3N16R8` (osobne moduły) albo `ESP32S3_TOUCH_LCD_1_54` (Waveshare ESP32-S3-Touch-LCD-1.54). Po zmianie skompiluj od nowa wszystkie gry i multiloader. |
+
+Płytka Waveshare ma własne bloki dla ekranu (ST7789 240x240, obraz skalowany do 240x180), karty SD i dźwięku (kodek ES8311). Trzy wbudowane przyciski to LEFT (BOOT, GPIO 0), FIRE (PLUS, GPIO 4) i MENU (PWR, GPIO 5). Pozostałe `BTN_PIN_...` mają wartość `-1`, czyli brak przycisku, więc reszta sterowania jest na padzie na stronie.
+
 #### Ekran (SPI2)
+
+Tabele poniżej, także te o karcie SD i dźwięku, opisują płytkę `ESP32S3N16R8`.
 
 | Pole | Domyślnie | Znaczenie |
 |---|---|---|
@@ -253,8 +266,10 @@ Tych GPIO nie używaj na module N16R8: 26-32 (flash), 33-37 (oktalny PSRAM), 19 
 | `LCD_PIN_BL` | `21` | Podświetlenie, -1, jeśli jest podłączone do 3V3. |
 | `LCD_BL_ON_LEVEL` | `1` | Stan, który włącza podświetlenie. |
 | `LCD_SPI_HZ` | `(40 * 1000 * 1000)` | Częstotliwość zegara SPI w Hz. Przy zakłóceniach obrazu zmniejsz ją do 20 MHz. |
-| `LCD_ROTATE_180` | `true` | true = obraz obrócony o 180 stopni, gdy ekran jest zamontowany do góry nogami; false = normalne położenie. |
-| `LCD_GAP_X`, `LCD_GAP_Y` | `0` | Przesunięcie obrazu w pamięci ekranu. Działa tylko przy rozmiarze innym niż 320x240. |
+| `LCD_ROTATION` | `LCD_ROTATE_180` | Obrót obrazu w prawo: `LCD_ROTATE_0`, `LCD_ROTATE_90`, `LCD_ROTATE_180` albo `LCD_ROTATE_270`. Na ekranie 320x240 obroty 90 i 270 dają ekran pionowy i wymagają `LCD_SCALING` 1 oraz obrazu np. 240x180. |
+| `LCD_SCALING` | `0` | 1 = obraz skalowany do rozmiaru poniżej; 0 = bez skalowania, kod skalowania nie jest kompilowany. |
+| `LCD_PICTURE_WIDTH`, `LCD_PICTURE_HEIGHT` | `320`, `240` | Rozmiar obrazu na ekranie. Działa tylko, gdy `LCD_SCALING` ma wartość 1. |
+| `LCD_GAP_X`, `LCD_GAP_Y` | `0` | Przesunięcie obrazu w pamięci ekranu, dla `LCD_ROTATE_0`. Działa tylko, gdy `LCD_SCALING` ma wartość 1. |
 
 Każdy typ ekranu ma własny blok z poniższymi ustawieniami. Działa tylko blok wybrany w `LCD_DRIVER`.
 
@@ -267,7 +282,7 @@ Każdy typ ekranu ma własny blok z poniższymi ustawieniami. Działa tylko blok
 | `LCD_COLOR_BGR` | `true` | `false` | Kolejność kolorów. Zmień, jeśli czerwony i niebieski są zamienione. |
 | `LCD_INVERT_COLORS` | `false` | `true` | Zmień, jeśli obraz jest negatywem. |
 
-**Inny ekran.** Program zawsze rysuje obraz 320x240 (sama gra ma 320x200). Gdy `LCD_WIDTH` lub `LCD_HEIGHT` jest inne, w `lcd.c` kompiluje się też funkcja `send_scaled()`, która skaluje obraz do ekranu, zachowuje proporcje i ustawia go na środku. Przy 320x240 tego kodu nie ma w programie. Żeby dodać typ ekranu:
+**Inny ekran.** Program zawsze rysuje obraz 320x240 (sama gra ma 320x200). Ekran o innym rozmiarze wymaga `LCD_SCALING` 1, inaczej kompilacja kończy się błędem. W `lcd.c` kompiluje się wtedy też funkcja `send_scaled()`, która skaluje obraz do `LCD_PICTURE_WIDTH` x `LCD_PICTURE_HEIGHT` i ustawia go na środku. Oryginalne proporcje to 4:3, np. 240x180. Przy `LCD_SCALING` 0 tego kodu nie ma w programie. Żeby dodać typ ekranu:
 
 1. W `config.h` dodaj jego numer obok `LCD_ST7789` i jego blok ustawień.
 2. W `lcd.c` dołącz nagłówek jego sterownika i utwórz sterownik w `new_panel()`.
@@ -329,10 +344,11 @@ Sterownik musi przyjmować kolory 16-bitowe (RGB565). ILI9488 po SPI przyjmuje t
 | `FREEDOOM2_SAVE_DIR` | `SD_MOUNT_POINT "/freedoom2"` | Katalog na zapisy gry i ustawienia Freedoom: Phase 2. |
 | `FREEDOOM2_BIN_PATH` | `SD_MOUNT_POINT "/freedoom2.bin"` | Program gry Freedoom: Phase 2 na karcie, używany tylko przez multiloader. |
 
-#### Dźwięk MAX98357 (I2S)
+#### Dźwięk (I2S)
 
 | Pole | Domyślnie | Znaczenie |
 |---|---|---|
+| `SOUND_DRIVER` | `SOUND_MAX98357` | Układ dźwięku: `SOUND_MAX98357` albo `SOUND_ES8311`. ES8311 potrzebuje też `I2S_PIN_MCLK`, `I2C_PIN_SDA`, `I2C_PIN_SCL` i `SOUND_PIN_AMP` (włącznik wzmacniacza). |
 | `I2S_PIN_BCLK` | `5` | Zegar bitów (BCLK). |
 | `I2S_PIN_LRC` | `6` | Zegar kanałów lewy/prawy (LRC). |
 | `I2S_PIN_DIN` | `4` | Dane dźwięku do wzmacniacza (DIN). |

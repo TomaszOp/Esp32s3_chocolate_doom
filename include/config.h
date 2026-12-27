@@ -24,11 +24,37 @@
 
 #pragma once
 
+// ---------- Board / Płytka ----------
+
+// Board models for BOARD. / Modele płytek dla BOARD.
+#define ESP32S3N16R8                1   ///< ESP32-S3 N16R8 with separate modules. \n
+                                        ///< ESP32-S3 N16R8 z osobnymi modułami.
+#define ESP32S3_TOUCH_LCD_1_54      2   ///< Waveshare ESP32-S3-Touch-LCD-1.54.
+
+/// @brief Board model: ESP32S3N16R8 or ESP32S3_TOUCH_LCD_1_54. After changing it, build all games and
+/// the multiloader again. \n
+/// Model płytki: ESP32S3N16R8 albo ESP32S3_TOUCH_LCD_1_54. Po zmianie skompiluj od nowa wszystkie
+/// gry i multiloader.
+#define BOARD                       ESP32S3N16R8
+
 // ---------- Display (SPI2) / Ekran (SPI2) ----------
 
 // Display types for LCD_DRIVER. / Typy ekranu dla LCD_DRIVER.
 #define LCD_ILI9341         1       ///< ILI9341, 320x240.
-#define LCD_ST7789          2       ///< ST7789, 320x240.
+#define LCD_ST7789          2       ///< ST7789, 320x240 or other, for example 240x240. \n
+                                    ///< ST7789, 320x240 albo inny, np. 240x240.
+
+// Picture rotation for LCD_ROTATION, clockwise. / Obrót obrazu dla LCD_ROTATION, w prawo.
+#define LCD_ROTATE_0        0       ///< Normal position. \n
+                                    ///< Normalne położenie.
+#define LCD_ROTATE_90       90      ///< Quarter turn right. \n
+                                    ///< Ćwierć obrotu w prawo.
+#define LCD_ROTATE_180      180     ///< Upside down. \n
+                                    ///< Do góry nogami.
+#define LCD_ROTATE_270      270     ///< Quarter turn left. \n
+                                    ///< Ćwierć obrotu w lewo.
+
+#if BOARD == ESP32S3N16R8
 
 /// @brief Display type: LCD_ILI9341 or LCD_ST7789. After changing it, build all games and the
 /// multiloader again. \n
@@ -55,16 +81,45 @@
 /// Częstotliwość zegara SPI w Hz. Przy zakłóceniach obrazu zmniejsz ją do 20 MHz.
 #define LCD_SPI_HZ          (40 * 1000 * 1000)
 
-/// @brief true = picture rotated by 180 degrees, for a display mounted upside down; false = normal
-/// position. \n
-/// true = obraz obrócony o 180 stopni, gdy ekran jest zamontowany do góry nogami; false = normalne
-/// położenie.
-#define LCD_ROTATE_180      true
+/**
+ * @brief Picture rotation: LCD_ROTATE_0, LCD_ROTATE_90, LCD_ROTATE_180 or LCD_ROTATE_270. \n
+ *        Obrót obrazu: LCD_ROTATE_0, LCD_ROTATE_90, LCD_ROTATE_180 albo LCD_ROTATE_270.
+ *
+ * On a 320x240 display LCD_ROTATE_90 and LCD_ROTATE_270 give a vertical screen, 240 pixels wide. They need
+ * LCD_SCALING 1 and a narrower picture, for example 240x180.
+ *
+ * Na ekranie 320x240 LCD_ROTATE_90 i LCD_ROTATE_270 dają ekran pionowy o szerokości 240 pikseli. Wymagają
+ * LCD_SCALING 1 i węższego obrazu, np. 240x180.
+ */
+#define LCD_ROTATION        LCD_ROTATE_180
+
+/**
+ * @brief 1 = the picture is scaled to LCD_PICTURE_WIDTH x LCD_PICTURE_HEIGHT; 0 = no scaling. \n
+ *        1 = obraz jest skalowany do LCD_PICTURE_WIDTH x LCD_PICTURE_HEIGHT; 0 = bez skalowania.
+ *
+ * With 0 the scaling code is not compiled at all. Set 0 for a 320x240 display and 1 for any other size.
+ *
+ * Przy 0 kod skalowania w ogóle nie jest kompilowany. Ustaw 0 dla ekranu 320x240, a 1 dla każdego innego
+ * rozmiaru.
+ */
+#define LCD_SCALING         0
+
+/// @brief Width of the picture on the display, in pixels. Used only when LCD_SCALING is 1. The picture
+/// is in the middle of the display. The original proportions are 4:3. \n
+/// Szerokość obrazu na ekranie, w pikselach. Działa tylko, gdy LCD_SCALING ma wartość 1. Obraz jest na
+/// środku ekranu. Oryginalne proporcje to 4:3.
+#define LCD_PICTURE_WIDTH   320
+
+/// @brief Height of the picture on the display, in pixels. \n
+/// Wysokość obrazu na ekranie, w pikselach.
+#define LCD_PICTURE_HEIGHT  240
 
 /// @brief Offset of the picture in the memory of the display, left to right, in pixels. Needed by some
-/// small modules, for example 240x280. Used only when the size is other than 320x240. \n
+/// small modules, for example 240x280. Give the value for LCD_ROTATE_0, the program converts it for the
+/// other rotations. Used only when LCD_SCALING is 1. \n
 /// Przesunięcie obrazu w pamięci ekranu w poziomie, w pikselach. Potrzebują go niektóre małe
-/// moduły, np. 240x280. Działa tylko przy rozmiarze innym niż 320x240.
+/// moduły, np. 240x280. Podaj wartość dla LCD_ROTATE_0, program przelicza ją dla innych obrotów. Działa
+/// tylko, gdy LCD_SCALING ma wartość 1.
 #define LCD_GAP_X           0
 
 /// @brief The same, top to bottom. \n
@@ -85,10 +140,8 @@
 /// Szerokość ekranu w pikselach, w poziomie.
 #define LCD_WIDTH           320
 
-/// @brief Display height in pixels, in landscape. If the size is other than 320x240, the picture is
-/// scaled to fit. \n
-/// Wysokość ekranu w pikselach, w poziomie. Gdy rozmiar jest inny niż 320x240, obraz jest
-/// skalowany do ekranu.
+/// @brief Display height in pixels, in landscape. A size other than 320x240 needs LCD_SCALING 1. \n
+/// Wysokość ekranu w pikselach, w poziomie. Rozmiar inny niż 320x240 wymaga LCD_SCALING 1.
 #define LCD_HEIGHT          240
 
 /// @brief true = landscape. \n
@@ -125,6 +178,39 @@
 
 #else
 #error "Unknown LCD_DRIVER / Nieznany LCD_DRIVER"
+#endif
+
+#elif BOARD == ESP32S3_TOUCH_LCD_1_54
+
+// Built-in ST7789 IPS display, 240x240. The settings mean the same as above. The pins are fixed on the
+// board, so do not change them.
+// Wbudowany ekran IPS ST7789, 240x240. Ustawienia znaczą to samo co wyżej. Piny są stałe na płytce,
+// więc ich nie zmieniaj.
+#define LCD_DRIVER          LCD_ST7789
+#define LCD_PIN_SCLK        38
+#define LCD_PIN_MOSI        39
+#define LCD_PIN_CS          21
+#define LCD_PIN_DC          45
+#define LCD_PIN_RST         40
+#define LCD_PIN_BL          46
+#define LCD_BL_ON_LEVEL     1
+#define LCD_SPI_HZ          (40 * 1000 * 1000)
+#define LCD_ROTATION        LCD_ROTATE_90
+#define LCD_SCALING         1
+#define LCD_PICTURE_WIDTH   240
+#define LCD_PICTURE_HEIGHT  180
+#define LCD_GAP_X           0
+#define LCD_GAP_Y           0
+#define LCD_WIDTH           240
+#define LCD_HEIGHT          240
+#define LCD_SWAP_XY         false
+#define LCD_MIRROR_X        false
+#define LCD_MIRROR_Y        false
+#define LCD_COLOR_BGR       false
+#define LCD_INVERT_COLORS   true
+
+#else
+#error "Unknown BOARD / Nieznana BOARD"
 #endif
 
 // ---------- Wi-Fi and web pad / Wi-Fi i strona z wirtualnym padem ----------
@@ -210,6 +296,14 @@
 #define LOG_CPU             true
 
 // ---------- SD card (SPI3, separate bus) / Karta SD (SPI3, osobna magistrala) ----------
+#if BOARD == ESP32S3_TOUCH_LCD_1_54
+// Built-in microSD slot. The pins are fixed on the board, so do not change them.
+// Wbudowane gniazdo microSD. Piny są stałe na płytce, więc ich nie zmieniaj.
+#define SD_PIN_SCLK         16
+#define SD_PIN_MOSI         15      // SD_CMD
+#define SD_PIN_MISO         17      // SD_D0
+#define SD_PIN_CS           14      // SD_D3
+#else
 #define SD_PIN_SCLK         7       ///< SPI clock. \n
                                     ///< Zegar SPI.
 #define SD_PIN_MOSI         38      ///< Data to the card. \n
@@ -218,6 +312,7 @@
                                     ///< Dane z karty.
 #define SD_PIN_CS           3       ///< Card chip select. \n
                                     ///< Wybór karty.
+#endif
 
 /// @brief SPI clock frequency in kHz. If the card has read errors, lower it, for example to 10000.
 /// \n
@@ -326,13 +421,36 @@
 /// Program gry Freedoom: Phase 2 na karcie, używany tylko przez multiloader.
 #define FREEDOOM2_BIN_PATH  SD_MOUNT_POINT "/freedoom2.bin"
 
-// ---------- MAX98357 sound (I2S) / Dźwięk MAX98357 (I2S) ----------
+// ---------- Sound (I2S) / Dźwięk (I2S) ----------
+
+// Sound chips for SOUND_DRIVER. / Układy dźwięku dla SOUND_DRIVER.
+#define SOUND_MAX98357      1       ///< MAX98357 amplifier, no configuration. \n
+                                    ///< Wzmacniacz MAX98357, bez konfiguracji.
+#define SOUND_ES8311        2       ///< ES8311 codec, configured through I2C. \n
+                                    ///< Kodek ES8311, konfigurowany przez I2C.
+
+#if BOARD == ESP32S3_TOUCH_LCD_1_54
+// Built-in ES8311 codec with an amplifier. The pins are fixed on the board, so do not change them.
+// Wbudowany kodek ES8311 ze wzmacniaczem. Piny są stałe na płytce, więc ich nie zmieniaj.
+#define SOUND_DRIVER        SOUND_ES8311
+#define I2S_PIN_MCLK        8       // zegar kodeka
+#define I2S_PIN_BCLK        9
+#define I2S_PIN_LRC         10
+#define I2S_PIN_DIN         12
+#define I2C_PIN_SDA         42
+#define I2C_PIN_SCL         41
+#define SOUND_PIN_AMP       7       // wlacznik wzmacniacza
+#else
+/// @brief Sound chip. \n
+/// Układ dźwięku.
+#define SOUND_DRIVER        SOUND_MAX98357
 #define I2S_PIN_BCLK        5       ///< Bit clock (BCLK). \n
                                     ///< Zegar bitów (BCLK).
 #define I2S_PIN_LRC         6       ///< Left/right channel clock (LRC). \n
                                     ///< Zegar kanałów lewy/prawy (LRC).
 #define I2S_PIN_DIN         4       ///< Audio data to the amplifier (DIN). \n
                                     ///< Dane dźwięku do wzmacniacza (DIN).
+#endif
 
 /// @brief Overall volume, 0-100. \n
 /// Ogólna głośność, 0-100.
@@ -352,6 +470,25 @@
 
 // Each button connects its GPIO to GND, no resistors are needed. -1 = no such button.
 // Każdy przycisk łączy GPIO z GND, rezystory nie są potrzebne. -1 = nie ma przycisku.
+
+#if BOARD == ESP32S3_TOUCH_LCD_1_54
+// Built-in buttons: BOOT = GPIO 0, PLUS = GPIO 4, PWR = GPIO 5. Use only these numbers or -1, because the
+// other pins are used by the display, card and sound. BOOT held during startup starts the upload mode.
+// Wbudowane przyciski: BOOT = GPIO 0, PLUS = GPIO 4, PWR = GPIO 5. Używaj tylko tych numerów albo -1, bo
+// inne piny zajmują ekran, karta i dźwięk. BOOT trzymany przy starcie włącza tryb wgrywania programu.
+#define BTN_PIN_UP          -1
+#define BTN_PIN_DOWN        -1
+#define BTN_PIN_LEFT        0       // BOOT
+#define BTN_PIN_RIGHT       -1
+#define BTN_PIN_FIRE        4       // PLUS
+#define BTN_PIN_USE         -1
+#define BTN_PIN_JUMP        -1
+#define BTN_PIN_STRAFE      -1
+#define BTN_PIN_WEAPON      -1
+#define BTN_PIN_INV_NEXT    -1
+#define BTN_PIN_INV_USE     -1
+#define BTN_PIN_MENU        5       // PWR
+#else
 #define BTN_PIN_UP          1       ///< Forward; in the menu: up. \n
                                     ///< Naprzód, w menu: w górę.
 #define BTN_PIN_DOWN        2       ///< Backward; in the menu: down. \n
@@ -376,3 +513,4 @@
                                     ///< Użycie wybranego przedmiotu.
 #define BTN_PIN_MENU        15      ///< Menu; together with STRAFE: map. \n
                                     ///< Menu, razem ze STRAFE: mapa.
+#endif

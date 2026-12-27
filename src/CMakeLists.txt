@@ -5,7 +5,7 @@ set(SOURCES "port.c" "lcd.c" "sdcard.c" "wad.c" "wadpack.c" "wadflash.c" "title.
 if(GAME STREQUAL "multiloader")
     list(APPEND SOURCES "menu.c" "slot.c" "text.c")
 else()
-    list(APPEND SOURCES "main.c" "audio.c")
+    list(APPEND SOURCES "main.c" "audio.c" "es8311.c")
 endif()
 
 idf_component_register(

@@ -207,6 +207,7 @@ static void UpdateButtons(void)
 {
     static uint32_t last;
     static uint32_t pressed;    // wcisniete od ostatniego zdarzenia, jeszcze niewyslane
+    static uint32_t ignored;    // trzymane przy zamykaniu menu, pomijane w grze do puszczenia
     static boolean was_active;
     uint32_t b = port_buttons();
     int turn;
@@ -217,6 +218,8 @@ static void UpdateButtons(void)
 
     pressed = (pressed | (b & ~last)) & b;
     last = b;
+    // Bez tego trzymany jeszcze MENU od razu otwieralby menu, ktore wlasnie zamknal.
+    ignored = MenuActive ? b & ~DIRECTIONS : ignored & b;
 
     // Po puszczeniu wszystkich przyciskow trzeba wyslac jeszcze jedno, puste zdarzenie.
     if (b == 0 && turn == 0 && !was_active)
@@ -247,6 +250,10 @@ static void UpdateButtons(void)
         }
         // Przytrzymany przycisk wybiera tylko raz, powtarzaja sie same kierunki.
         b &= pressed | DIRECTIONS;
+    }
+    else
+    {
+        b &= ~ignored;
     }
 #ifdef GAME_DOOM
     // Przeglad potworow na koncu Dooma II czeka na klawisz, a strzal z joysticka zaczyna go od nowa.

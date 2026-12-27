@@ -29,13 +29,21 @@
 #include "esp_lcd_panel_st7789.h"
 #endif
 
+/// @brief Number of columns in the memory of the ILI9341 and ST7789. \n
+/// Liczba kolumn w pamięci ILI9341 i ST7789.
+#define MEMORY_COLUMNS  240
+
+/// @brief Number of rows in the memory of the ILI9341 and ST7789. \n
+/// Liczba wierszy w pamięci ILI9341 i ST7789.
+#define MEMORY_ROWS     320
+
 /// @brief Number of picture lines sent at a time. \n
 /// Liczba linii obrazu wysyłanych naraz.
 #define STRIPE_LINES    10
 
 /// @brief Size of one stripe in bytes. \n
 /// Rozmiar jednego paska w bajtach.
-#define STRIPE_BYTES    (LCD_WIDTH * STRIPE_LINES * sizeof(uint16_t))
+#define STRIPE_BYTES    (DISPLAY_WIDTH * STRIPE_LINES * sizeof(uint16_t))
 
 /// @brief Name of this module in the log. \n
 /// Nazwa tego modułu w logu.
@@ -118,10 +126,10 @@ static esp_err_t clear_screen(void)
     esp_err_t err = ESP_OK;
 
     memset(stripes[0], 0, STRIPE_BYTES);
-    for (int y = 0; y < LCD_HEIGHT && err == ESP_OK; y += STRIPE_LINES) {
-        int end = y + STRIPE_LINES < LCD_HEIGHT ? y + STRIPE_LINES : LCD_HEIGHT;
+    for (int y = 0; y < DISPLAY_HEIGHT && err == ESP_OK; y += STRIPE_LINES) {
+        int end = y + STRIPE_LINES < DISPLAY_HEIGHT ? y + STRIPE_LINES : DISPLAY_HEIGHT;
         xSemaphoreTake(free_stripes, portMAX_DELAY);
-        err = esp_lcd_panel_draw_bitmap(panel, 0, y, LCD_WIDTH, end, stripes[0]);
+        err = esp_lcd_panel_draw_bitmap(panel, 0, y, DISPLAY_WIDTH, end, stripes[0]);
         if (err != ESP_OK) {
             xSemaphoreGive(free_stripes);
         }
@@ -130,12 +138,14 @@ static esp_err_t clear_screen(void)
     return err;
 }
 
-#if LCD_SCALED
+#if LCD_SCALING
 /**
- * @brief Scales a picture to the largest size that fits the display and sends it. The proportions
- *        stay the same, the picture is in the middle. \n
- *        Skaluje obraz do największego rozmiaru, jaki mieści się na ekranie, i go wysyła.
- *        Proporcje się nie zmieniają, a obraz jest na środku.
+ * @brief Scales a picture to LCD_PICTURE_WIDTH x LCD_PICTURE_HEIGHT and sends it to the middle of the
+ *        display. \n
+ *        Skaluje obraz do LCD_PICTURE_WIDTH x LCD_PICTURE_HEIGHT i wysyła go na środek ekranu.
+ *
+ * The game picture (320x200) and the menu picture (320x240) take the same place on the display. \n
+ * Obraz gry (320x200) i obraz menu (320x240) zajmują na ekranie to samo miejsce.
  *
  * Exactly one of indexed and colors is given, the other one is NULL. \n
  * Podaje się tylko jeden z parametrów indexed i colors, drugi ma wartość NULL.
@@ -144,54 +154,45 @@ static esp_err_t clear_screen(void)
  *                         Obraz z 8 bitami na piksel, w kolorach z frame_palette.
  * @param[in] colors       Picture with colors from lcd_color(). \n
  *                         Obraz z kolorami z lcd_color().
- * @param[in] width        Picture width, at most SCREEN_WIDTH. \n
- *                         Szerokość obrazu, najwyżej SCREEN_WIDTH.
- * @param[in] height       Picture height. \n
- *                         Wysokość obrazu.
+ * @param[in] height       Picture height, the width is always SCREEN_WIDTH. \n
+ *                         Wysokość obrazu, szerokość to zawsze SCREEN_WIDTH.
  * @param[in] first        First picture line to send. \n
  *                         Pierwsza wysyłana linia obrazu.
  * @param[in] count        Number of picture lines to send. \n
  *                         Liczba wysyłanych linii obrazu.
  */
-static void send_scaled(const uint8_t *indexed, const uint16_t *colors, int width, int height, int first, int count)
+static void send_scaled(const uint8_t *indexed, const uint16_t *colors, int height, int first, int count)
 {
-    static uint16_t columns[LCD_WIDTH];
-    const bool full_width = LCD_WIDTH * height <= LCD_HEIGHT * width;
-    const int out_width = full_width ? LCD_WIDTH : LCD_HEIGHT * width / height;
-    const int out_height = full_width ? LCD_WIDTH * height / width : LCD_HEIGHT;
-    const int left = (LCD_WIDTH - out_width) / 2;
-    const int top = (LCD_HEIGHT - out_height) / 2;
-    // Linia y ekranu pokazuje linie y * height / out_height obrazu, stad zaokraglenie w gore.
-    const int begin = (first * out_height + height - 1) / height;
-    const int end = ((first + count) * out_height + height - 1) / height;
+    const int left = (DISPLAY_WIDTH - LCD_PICTURE_WIDTH) / 2;
+    const int top = (DISPLAY_HEIGHT - LCD_PICTURE_HEIGHT) / 2;
+    // Linia y ekranu pokazuje linie y * height / LCD_PICTURE_HEIGHT obrazu, stad zaokraglenie w gore.
+    const int begin = (first * LCD_PICTURE_HEIGHT + height - 1) / height;
+    const int end = ((first + count) * LCD_PICTURE_HEIGHT + height - 1) / height;
 
-    for (int x = 0; x < out_width; x++) {
-        columns[x] = x * width / out_width;
-    }
     for (int y = begin, stripe = 0; y < end; y += STRIPE_LINES, stripe ^= 1) {
         const int lines = end - y < STRIPE_LINES ? end - y : STRIPE_LINES;
         int previous = -1;
 
         xSemaphoreTake(free_stripes, portMAX_DELAY);
         uint16_t *out = stripes[stripe];
-        for (int i = 0; i < lines; i++, out += out_width) {
-            const int line = (y + i) * height / out_height;
+        for (int i = 0; i < lines; i++, out += LCD_PICTURE_WIDTH) {
+            const int line = (y + i) * height / LCD_PICTURE_HEIGHT;
             if (line == previous) {
-                memcpy(out, out - out_width, out_width * sizeof(*out));
+                memcpy(out, out - LCD_PICTURE_WIDTH, LCD_PICTURE_WIDTH * sizeof(*out));
             } else if (indexed) {
-                const uint8_t *in = indexed + line * width;
-                for (int x = 0; x < out_width; x++) {
-                    out[x] = frame_palette[in[columns[x]]];
+                const uint8_t *in = indexed + line * SCREEN_WIDTH;
+                for (int x = 0; x < LCD_PICTURE_WIDTH; x++) {
+                    out[x] = frame_palette[in[x * SCREEN_WIDTH / LCD_PICTURE_WIDTH]];
                 }
             } else {
-                const uint16_t *in = colors + line * width;
-                for (int x = 0; x < out_width; x++) {
-                    out[x] = in[columns[x]];
+                const uint16_t *in = colors + line * SCREEN_WIDTH;
+                for (int x = 0; x < LCD_PICTURE_WIDTH; x++) {
+                    out[x] = in[x * SCREEN_WIDTH / LCD_PICTURE_WIDTH];
                 }
             }
             previous = line;
         }
-        if (esp_lcd_panel_draw_bitmap(panel, left, top + y, left + out_width, top + y + lines,
+        if (esp_lcd_panel_draw_bitmap(panel, left, top + y, left + LCD_PICTURE_WIDTH, top + y + lines,
                                       stripes[stripe]) != ESP_OK) {
             xSemaphoreGive(free_stripes);
         }
@@ -206,10 +207,10 @@ static void send_scaled(const uint8_t *indexed, const uint16_t *colors, int widt
  */
 static void send_frame(void)
 {
-#if LCD_SCALED
-    send_scaled(frame, NULL, GAME_WIDTH, GAME_HEIGHT, 0, GAME_HEIGHT);
+#if LCD_SCALING
+    send_scaled(frame, NULL, GAME_HEIGHT, 0, GAME_HEIGHT);
 #else
-    const int top = (LCD_HEIGHT - GAME_HEIGHT) / 2;
+    const int top = (DISPLAY_HEIGHT - GAME_HEIGHT) / 2;
     const uint8_t *pixels = frame;
 
     // Dwa bufory na zmiane: jeden jest wysylany przez DMA, drugi wypelniany.
@@ -219,7 +220,7 @@ static void send_frame(void)
         for (int i = 0; i < GAME_WIDTH * STRIPE_LINES; i++) {
             out[i] = frame_palette[*pixels++];
         }
-        if (esp_lcd_panel_draw_bitmap(panel, 0, top + y, LCD_WIDTH, top + y + STRIPE_LINES, out) != ESP_OK) {
+        if (esp_lcd_panel_draw_bitmap(panel, 0, top + y, DISPLAY_WIDTH, top + y + STRIPE_LINES, out) != ESP_OK) {
             xSemaphoreGive(free_stripes);
         }
     }
@@ -261,6 +262,41 @@ static esp_err_t new_panel(esp_lcd_panel_io_handle_t io, const esp_lcd_panel_dev
 #elif LCD_DRIVER == LCD_ST7789
     return esp_lcd_new_panel_st7789(io, dev, &panel);
 #endif
+}
+
+/**
+ * @brief Sets the orientation of the picture from LCD_ROTATION and the settings of the display type. \n
+ *        Ustawia położenie obrazu z LCD_ROTATION i ustawień typu ekranu.
+ *
+ * @return ESP_OK or an error code. \n
+ *         ESP_OK albo kod błędu.
+ */
+static esp_err_t set_rotation(void)
+{
+    const bool quarter = LCD_ROTATION == LCD_ROTATE_90 || LCD_ROTATION == LCD_ROTATE_270;
+    const bool swap = LCD_SWAP_XY != quarter;
+    // Obrot o 180 stopni odwraca kolumny i wiersze pamieci ekranu, a o 90 i 270 tylko jedno z nich.
+    const bool flip_columns = LCD_ROTATION == LCD_ROTATE_180
+                              || LCD_ROTATION == (LCD_SWAP_XY ? LCD_ROTATE_270 : LCD_ROTATE_90);
+    const bool flip_rows = LCD_ROTATION == LCD_ROTATE_180
+                           || LCD_ROTATION == (LCD_SWAP_XY ? LCD_ROTATE_90 : LCD_ROTATE_270);
+
+    ESP_RETURN_ON_ERROR(esp_lcd_panel_swap_xy(panel, swap), TAG, "orientation");
+    ESP_RETURN_ON_ERROR(esp_lcd_panel_mirror(panel, LCD_MIRROR_X != flip_columns, LCD_MIRROR_Y != flip_rows),
+                        TAG, "mirror");
+#if LCD_SCALING
+    // Po odwroceniu adresy licza sie od drugiego konca pamieci, a ekran moze byc od niej mniejszy.
+    int column = LCD_SWAP_XY ? LCD_GAP_Y : LCD_GAP_X;
+    int row = LCD_SWAP_XY ? LCD_GAP_X : LCD_GAP_Y;
+    if (flip_columns) {
+        column = MEMORY_COLUMNS - (LCD_SWAP_XY ? LCD_HEIGHT : LCD_WIDTH) - column;
+    }
+    if (flip_rows) {
+        row = MEMORY_ROWS - (LCD_SWAP_XY ? LCD_WIDTH : LCD_HEIGHT) - row;
+    }
+    ESP_RETURN_ON_ERROR(esp_lcd_panel_set_gap(panel, swap ? row : column, swap ? column : row), TAG, "offset");
+#endif
+    return ESP_OK;
 }
 
 esp_err_t lcd_init(void)
@@ -317,13 +353,7 @@ esp_err_t lcd_init(void)
     ESP_RETURN_ON_ERROR(new_panel(io, &dev), TAG, "display driver");
     ESP_RETURN_ON_ERROR(esp_lcd_panel_reset(panel), TAG, "reset");
     ESP_RETURN_ON_ERROR(esp_lcd_panel_init(panel), TAG, "init");
-    ESP_RETURN_ON_ERROR(esp_lcd_panel_swap_xy(panel, LCD_SWAP_XY), TAG, "orientation");
-    // Obrot o 180 stopni to odbicie w obu osiach naraz.
-    ESP_RETURN_ON_ERROR(esp_lcd_panel_mirror(panel, LCD_MIRROR_X != LCD_ROTATE_180,
-                                             LCD_MIRROR_Y != LCD_ROTATE_180), TAG, "mirror");
-#if LCD_SCALED
-    ESP_RETURN_ON_ERROR(esp_lcd_panel_set_gap(panel, LCD_GAP_X, LCD_GAP_Y), TAG, "offset");
-#endif
+    ESP_RETURN_ON_ERROR(set_rotation(), TAG, "rotation");
     ESP_RETURN_ON_ERROR(esp_lcd_panel_invert_color(panel, LCD_INVERT_COLORS), TAG, "color inversion");
     ESP_RETURN_ON_ERROR(clear_screen(), TAG, "clear screen");
     ESP_RETURN_ON_ERROR(esp_lcd_panel_disp_on_off(panel, true), TAG, "display on");
@@ -360,14 +390,14 @@ void lcd_wait(void)
 void lcd_show_lines(const uint16_t *pixels, int top, int height)
 {
     xSemaphoreTake(frame_free, portMAX_DELAY);
-#if LCD_SCALED
-    send_scaled(NULL, pixels, SCREEN_WIDTH, SCREEN_HEIGHT, top, height);
+#if LCD_SCALING
+    send_scaled(NULL, pixels, SCREEN_HEIGHT, top, height);
 #else
     for (int y = top; y < top + height; y += STRIPE_LINES) {
         xSemaphoreTake(free_stripes, portMAX_DELAY);
         uint16_t *out = stripes[(y / STRIPE_LINES) & 1];
-        memcpy(out, pixels + y * LCD_WIDTH, STRIPE_BYTES);
-        if (esp_lcd_panel_draw_bitmap(panel, 0, y, LCD_WIDTH, y + STRIPE_LINES, out) != ESP_OK) {
+        memcpy(out, pixels + y * DISPLAY_WIDTH, STRIPE_BYTES);
+        if (esp_lcd_panel_draw_bitmap(panel, 0, y, DISPLAY_WIDTH, y + STRIPE_LINES, out) != ESP_OK) {
             xSemaphoreGive(free_stripes);
         }
     }

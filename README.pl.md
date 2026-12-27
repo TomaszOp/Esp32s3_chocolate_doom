@@ -5,15 +5,16 @@ Oryginalny Doom z 1993, Doom II lub Heretic z 1994, Hexen z 1995, obie części 
 
 <img src="images/freedoom1-title.png" width="280" alt="Ekran tytułowy Freedoom: Phase 1"> <img src="images/freedoom2-title.png" width="280" alt="Ekran tytułowy Freedoom: Phase 2">
 
-[English](README.md) | **Polski** | Opis techniczny: [SOURCE.pl.md](SOURCE.pl.md)
+[English](README.md) | **Polski** | Opis techniczny: [SOURCE.pl.md](SOURCE.pl.md) | [Historia zmian](CHANGELOG.PL.md)
 
 ## Co umożliwia program
 
 - Uruchamia pełne gry Hexen, Heretic, Doom, Doom II, TNT: Evilution, The Plutonia Experiment i Freedoom (Phase 1 i Phase 2) w oryginalnej rozdzielczości 320x200. Hexen i Heretic osiągają około 34 klatki na sekundę (wszystkie gry mają limit 35).
 - Jeden projekt zawiera wszystkie osiem gier. [Grę wybiera się](#wybór-gry) przy wgrywaniu programu.
 - Dodatkowy program [multiloader](#multiloader-menu-gier) pokazuje po włączeniu menu i uruchamia z karty SD każdą z ośmiu gier, bez komputera.
-- Pokazuje obraz na ekranie ILI9341 albo ST7789 (320x240).
-- Odtwarza efekty dźwiękowe i muzykę przez wzmacniacz MAX98357. Muzykę tworzy emulowana karta AdLib (OPL2).
+- Działa na [dwóch płytkach](#wybór-płytki): ESP32-S3 N16R8 z osobnymi modułami albo Waveshare ESP32-S3-Touch-LCD-1.54, która ma wszystko wbudowane.
+- Pokazuje obraz na ekranie ILI9341 albo ST7789. [Skaluje go i obraca](#skalowanie-i-obrót-obrazu) dla ekranów o innym rozmiarze i ustawieniu.
+- Odtwarza efekty dźwiękowe i muzykę przez wzmacniacz MAX98357 albo kodek ES8311. Muzykę tworzy emulowana karta AdLib (OPL2).
 - Pozwala sterować na trzy sposoby, także jednocześnie: ze strony WWW w telefonie, fizycznymi przyciskami i z konsoli portu szeregowego.
 - Trzyma zapisy gry i ustawienia na karcie SD. Ustawienia zmienione w menu zapisują się same.
 - Łączy się z domową siecią Wi-Fi albo tworzy własną.
@@ -35,17 +36,83 @@ Gra sieciowa nie jest obsługiwana.
 
 ## Co jest potrzebne
 
+Jeden z dwóch zestawów sprzętu:
+
+**Waveshare ESP32-S3-Touch-LCD-1.54:** płytka z podłączonym głośnikiem. Ekran, czytnik kart microSD, dźwięk i trzy przyciski są wbudowane, więc nic się nie lutuje.
+
+**ESP32-S3 z osobnymi modułami:**
+
 - Płytka ESP32-S3 **N16R8**: 16 MB flash i 8 MB oktalnego PSRAM. Mniejsze wersje nie zadziałają.
 - Ekran ILI9341 albo ST7789 z 4-przewodowym złączem SPI, 320x240 (często opisywany jako 240x320).
-- Czytnik kart SD ze złączem SPI i karta sformatowana jako FAT32 (exFAT nie działa).
+- Czytnik kart SD ze złączem SPI.
 - Wzmacniacz I2S MAX98357 i głośnik.
 - Do 12 przycisków, opcjonalnie.
+
+W obu przypadkach także:
+
+- Karta SD sformatowana jako FAT32 (exFAT nie działa).
 - Plik z danymi z własnej kopii gry: `hexen.wad` (sprawdzany w wersji 1.1, 20 083 672 bajty), `heretic.wad` (sprawdzany w wersji Shadow of the Serpent Riders, 14 189 976 bajtów), `doom.wad` (sprawdzany w wersji The Ultimate Doom, 12 408 292 bajty), `doom2.wad` (sprawdzany w wersji 1.666, 14 943 400 bajtów), `tnt.wad` (sprawdzany na komputerze w wersji 1.9, 18 195 736 bajtów) albo `plutonia.wad` (sprawdzany na komputerze w wersji 1.9, 17 420 824 bajty). Pliki nie są częścią projektu.
 - Dla Freedoom: `freedoom1.wad` (Phase 1) albo `freedoom2.wad` (Phase 2) z darmowej paczki [Freedoom 0.13.0](https://github.com/freedoom/freedoom/releases/tag/v0.13.0). Sprawdzane na komputerze. Starsze wersje mogą nie działać.
 
+## Wybór płytki
+
+Płytkę wybiera jedno ustawienie na początku pliku [`include/config.h`](include/config.h):
+
+```c
+#define BOARD                       ESP32S3_TOUCH_LCD_1_54
+```
+
+| | `ESP32S3N16R8` (domyślnie) | `ESP32S3_TOUCH_LCD_1_54` |
+|---|---|---|
+| Sprzęt | płytka N16R8 i osobne moduły | Waveshare ESP32-S3-Touch-LCD-1.54 |
+| Ekran | ILI9341 albo ST7789, 320x240 | ST7789, 240x240 |
+| Obraz | bez skalowania | skalowany do 240x180 |
+| Dźwięk | MAX98357 | kodek ES8311 |
+| Przyciski | do 12, podłączane do pinów | 3 wbudowane |
+| Podłączenie | [według tabel poniżej](#podłączenie) | niepotrzebne |
+
+Wybór płytki ustawia od razu jej piny, ekran, dźwięk i przyciski. Jest wbudowany w każdy program, więc po jego zmianie skompiluj od nowa wszystkie gry i multiloader. Na karcie nie mieszaj plików `.bin` skompilowanych dla różnych płytek, bo mają one inne piny. Pliki WAD i zapisy gier są wspólne.
+
+### Waveshare ESP32-S3-Touch-LCD-1.54
+
+1. Ustaw `BOARD` jak wyżej.
+2. Podłącz głośnik do złącza na płytce, jeśli nie jest podłączony.
+3. Włóż kartę microSD z plikami WAD i podłącz płytkę kablem USB.
+4. [Wgraj program](#wgrywanie-programu) i otwórz [pad na stronie WWW](#strona-www). To główne sterowanie na tej płytce.
+
+Trzy wbudowane przyciski uzupełniają pad:
+
+| Przycisk | GPIO | Ustawienie | W grze | W menu gry | W programie multiloader |
+|---|---|---|---|---|---|
+| BOOT | 0 | `BTN_PIN_LEFT` | obrót w lewo | w lewo | poprzednia gra |
+| PLUS | 4 | `BTN_PIN_FIRE` | atak | wybór | uruchomienie gry |
+| PWR | 5 | `BTN_PIN_MENU` | otwarcie menu | zamknięcie menu | |
+
+- Pozostałe `BTN_PIN_...` mają wartość `-1`, czyli brak przycisku. Żeby zmienić działanie przycisków, wpisz numery 0, 4 i 5 przy innych funkcjach, a przy nieużywanych `-1`. Inne piny tej płytki są zajęte.
+- Do wyboru gry w programie multiloader wystarczą te przyciski, bo lista gier przewija się w kółko. W menu gry góra i dół wymagają pada na stronie.
+- Nie trzymaj BOOT przy włączaniu ani resecie, bo zamiast gry uruchomi się tryb wgrywania.
+- Panel dotykowy, mikrofony, czujnik ruchu i zasilanie z baterii nie są obsługiwane. Zasilaj płytkę przez USB.
+
+### Skalowanie i obrót obrazu
+
+Każda płytka ma w `config.h` własne ustawienia obrazu.
+
+**Skalowanie.** `LCD_SCALING` o wartości `1` skaluje obraz do rozmiaru `LCD_PICTURE_WIDTH` x `LCD_PICTURE_HEIGHT` i ustawia go na środku ekranu. Oryginalne proporcje to 4:3, na przykład 240x180. Przy `0` obraz nie jest skalowany, a kodu skalowania w ogóle nie ma w programie. Ekran inny niż 320x240 wymaga wartości `1`.
+
+**Obrót.** `LCD_ROTATION` obraca obraz w prawo:
+
+| Wartość | Obraz |
+|---|---|
+| `LCD_ROTATE_0` | bez obrotu |
+| `LCD_ROTATE_90` | ćwierć obrotu w prawo |
+| `LCD_ROTATE_180` | do góry nogami |
+| `LCD_ROTATE_270` | ćwierć obrotu w lewo |
+
+Na ekranie 320x240 obroty 90 i 270 dają ekran pionowy. Wymagają `LCD_SCALING` o wartości `1` i węższego obrazu, na przykład 240x180.
+
 ## Podłączenie
 
-To są domyślne piny. Wszystkie można zmienić w [`include/config.h`](include/config.h). Połącz ze sobą masy (GND) wszystkich modułów.
+Ta część dotyczy płytki `ESP32S3N16R8` z osobnymi modułami. To są domyślne piny. Wszystkie można zmienić w [`include/config.h`](include/config.h). Połącz ze sobą masy (GND) wszystkich modułów.
 
 ### Ekran ILI9341 albo ST7789
 
@@ -115,7 +182,7 @@ Każdy przycisk łączy swój GPIO z GND. Rezystory nie są potrzebne.
 - STRAFE + MENU pokazuje mapę.
 - W Hereticu STRAFE + JUMP to lot w dół. Lot działa po użyciu skrzydeł (Wings of Wrath).
 - Na ekranie tytułowym i podczas pokazu dowolny przycisk otwiera menu.
-- Jeśli nie masz przycisków, ustaw `BUTTONS_ENABLED` na `false`.
+- Jeśli nie masz przycisków, ustaw `BUTTONS_ENABLED` na `false`. Jeśli nie masz któregoś z nich, ustaw jego pin na `-1`.
 
 ## Konfiguracja
 
@@ -123,14 +190,16 @@ Wszystkie ustawienia są w pliku [`include/config.h`](include/config.h). Po zmia
 
 | Ustawienie | Znaczenie |
 |---|---|
-| `LCD_PIN_...`, `SD_PIN_...`, `I2S_PIN_...`, `BTN_PIN_...` | numery pinów |
+| `BOARD` | [model płytki](#wybór-płytki): `ESP32S3N16R8` (domyślny) albo `ESP32S3_TOUCH_LCD_1_54` |
+| `LCD_PIN_...`, `SD_PIN_...`, `I2S_PIN_...`, `BTN_PIN_...` | numery pinów, `BTN_PIN_...` o wartości `-1` = brak przycisku |
 | `LCD_DRIVER` | typ ekranu: `LCD_ILI9341` albo `LCD_ST7789` |
-| `LCD_ROTATE_180` | obraz obrócony o 180 stopni |
+| `LCD_SCALING`, `LCD_PICTURE_WIDTH`, `LCD_PICTURE_HEIGHT`, `LCD_ROTATION` | [skalowanie i obrót obrazu](#skalowanie-i-obrót-obrazu) |
 | `LCD_COLOR_BGR`, `LCD_INVERT_COLORS` | zmień je, jeśli kolory są złe |
 | `WIFI_ENABLED`, `WIFI_SSID`, `WIFI_PASSWORD` | Wi-Fi i Twoja sieć domowa |
 | `WEB_LANGUAGE` | język strony WWW i menu programu multiloader: `PL` (polski), `EN` (angielski), `ES` (hiszpański), `CS` (czeski), `FR` (francuski), `DE` (niemiecki) albo `RU` (rosyjski). Konsola zawsze pisze po angielsku |
 | `WEB_PAD_ANALOG` | `true` = analogowa gałka na stronie: lekkie wychylenie obraca powoli, pełne szybko; `false` = każde wychylenie obraca tak samo szybko. Suwak czułości obrotu działa w obu przypadkach. |
 | `BUTTONS_ENABLED` | fizyczne przyciski |
+| `SOUND_DRIVER` | układ dźwięku: `SOUND_MAX98357` albo `SOUND_ES8311`, ustawiany razem z płytką |
 | `SOUND_VOLUME`, `MUSIC_ENABLED` | ogólna głośność i muzyka |
 | `HEXEN_WAD_PATH`, `HERETIC_WAD_PATH`, `DOOM_WAD_PATH`, `DOOM2_WAD_PATH`, `TNT_WAD_PATH`, `PLUTONIA_WAD_PATH`, `FREEDOOM1_WAD_PATH`, `FREEDOOM2_WAD_PATH` | pliki z danymi gier na karcie |
 | `LOG_MEMORY`, `LOG_CPU` | statystyki w konsoli |
@@ -141,7 +210,7 @@ Opis każdego pola jest w [SOURCE.pl.md](SOURCE.pl.md#config-pl). Nie publikuj p
 
 1. Zainstaluj [Visual Studio Code](https://code.visualstudio.com/) z dodatkiem [PlatformIO](https://platformio.org/install/ide?install=vscode).
 2. Otwórz katalog projektu. Źródła Chocolate Doom muszą być w nim w katalogu `chocolate-doom-chocolate-doom-3.1.1`. Jeśli ich nie ma, pobierz [źródła wydania 3.1.1](https://github.com/chocolate-doom/chocolate-doom/releases/tag/chocolate-doom-3.1.1) i rozpakuj je tam.
-3. Sprawdź piny i ustawienia w `include/config.h`.
+3. W `include/config.h` ustaw [swoją płytkę](#wybór-płytki) i sprawdź pozostałe ustawienia.
 4. Skopiuj pliki WAD wybranych gier, na przykład `hexen.wad` albo `freedoom1.wad`, do głównego katalogu karty SD i włóż kartę.
 5. Podłącz płytkę kablem USB, [wybierz grę](#wybór-gry) i kliknij **Upload** w PlatformIO albo uruchom jedno z tych poleceń:
 
@@ -157,7 +226,7 @@ Opis każdego pola jest w [SOURCE.pl.md](SOURCE.pl.md#config-pl). Nie publikuj p
    ```
 
    Pierwsza kompilacja trwa dłużej, bo PlatformIO pobiera ESP-IDF.
-6. Jeśli wgrywanie się nie zaczyna, przytrzymaj przycisk BOOT, naciśnij RESET, puść BOOT i spróbuj jeszcze raz.
+6. Jeśli wgrywanie się nie zaczyna, przytrzymaj przycisk BOOT, naciśnij RESET, puść BOOT i spróbuj jeszcze raz. Na płytce Waveshare odłącz kabel USB i podłącz go ponownie, trzymając BOOT.
 
 Przy pierwszym uruchomieniu program kopiuje grafikę i dźwięki z karty do pamięci flash. Trwa to około 1-3 minut, a postęp pokazuje pasek na dole obrazu tytułowego. Następne uruchomienia pomijają ten krok. Karta musi zostać w czytniku podczas gry.
 
@@ -235,6 +304,7 @@ Doom i inne gry na jego silniku nie mają skoku, lotu ani przedmiotów. Ich pad 
 - Przyciski na górze przełączają gałkę i krzyżak, zamieniają strony i włączają pełny ekran. Przeglądarka pamięta układ.
 - Suwak CZUŁOŚĆ OBROTU zmienia tylko obrót gałką. Chodzenie, krok w bok, krzyżak i fizyczne przyciski mają stałą prędkość. Przeglądarka pamięta ustawienie, na początku jest to 70%. 100% to pełna prędkość obrotu w biegu z gry.
 - Strona sama układa przyciski dla działającej gry, także wtedy, gdy multiloader uruchomi inną grę albo wróci menu. Trwa to kilka sekund. Przycisk &#8635; od razu łączy się z urządzeniem ponownie.
+- Na dole strony jest numer wersji programu.
 - Napis „online” oznacza, że strona ma połączenie z urządzeniem. Gdy telefon straci połączenie, przyciski są puszczane po sekundzie.
 - Na komputerze strona czyta też klawiaturę: strzałki, Ctrl lub Enter = STRZAŁ, Spacja lub Backspace = UŻYJ, J = SKOK (w Hereticu J = LOT w górę, K = LOT w dół), Shift (trzymany) = KROK W BOK, W = BROŃ, E = PRZEDMIOT następny (w Doomie poprzednia broń), Q = PRZEDMIOT użyj, Tab = MAPA, Esc = MENU.
 
@@ -293,8 +363,11 @@ Kolejne linie to: liczba klatek i wolna pamięć gry, obciążenie rdzenia 0 i 1
 | Gry nie ma w menu programu multiloader | jej plik WAD musi być w głównym katalogu karty i mieć nazwę z `config.h` |
 | `Plik programu jest uszkodzony` | skompiluj grę ponownie i jeszcze raz skopiuj jej plik `.bin` na kartę |
 | `libhexen.a: No such file` albo podobny błąd po aktualizacji projektu | usuń katalog `.pio/build` i skompiluj ponownie |
-| Biały albo czarny ekran | sprawdź `LCD_DRIVER`, połączenia ekranu i pin RESET |
-| Obraz jest do góry nogami | zmień `LCD_ROTATE_180` |
+| Biały albo czarny ekran | sprawdź `BOARD`, `LCD_DRIVER`, połączenia ekranu i pin RESET |
+| Gra z karty nie rusza po zmianie płytki | jej plik `.bin` jest dla innej płytki, skompiluj go ponownie i skopiuj na kartę |
+| Kompilacja kończy się błędem `needs LCD_SCALING 1` | rozmiar albo obrót ekranu wymaga [skalowania](#skalowanie-i-obrót-obrazu) |
+| Nie ma dźwięku, a w konsoli jest `Sound disabled` | układ dźwięku się nie uruchomił, sprawdź `BOARD` i `SOUND_DRIVER` |
+| Obraz jest do góry nogami albo bokiem | zmień `LCD_ROTATION` |
 | Obraz jest odbiciem lustrzanym | zmień `LCD_MIRROR_X` w bloku swojego ekranu |
 | Czerwony i niebieski są zamienione | zmień `LCD_COLOR_BGR` w bloku swojego ekranu |
 | Obraz wygląda jak negatyw | zmień `LCD_INVERT_COLORS` w bloku swojego ekranu |

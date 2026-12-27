@@ -93,7 +93,7 @@ The `multiloader` environment builds a menu (`menu.c`) instead of a game. It use
 | Game menu | `menu.c`, `slot.c`, `text.c` | The multiloader: selecting a game, copying its program to flash and running it. |
 | Engine interface | `port.c`, `game_port.h` | Connects the engine with the other modules. |
 | Display | `lcd.c`, `i_video_esp.c` | Frames, palette, sending the picture to the display. |
-| Sound and music | `audio.c`, `i_sound_esp.c`, `i_music_esp.c`, `opl_esp.c`, `dbopl` | Mixing effects, OPL2 emulation, output to the MAX98357. |
+| Sound and music | `audio.c`, `i_sound_esp.c`, `i_music_esp.c`, `opl_esp.c`, `dbopl` | Mixing effects, OPL2 emulation, output to the MAX98357 or ES8311. |
 | Game data | `sdcard.c`, `wad.c`, `wadpack.c`, `wadflash.c`, `w_file_esp.c`, `file_read.c` | SD card, reading the WAD and its copy in flash. |
 | Input | `buttons.c`, `webpad.c`, `i_input_esp.c` | Buttons, web pad and console turned into game events. |
 | Wi-Fi | `wifi.c` | Home network, own network, settings saved in NVS. |
@@ -143,6 +143,7 @@ Internal RAM holds the frame buffer, DMA buffers, task stacks and the variables 
 |---|---|
 | `README.md`, `README.pl.md` | Functional description in English and in Polish: wiring, controls, upload. |
 | `SOURCE.md`, `SOURCE.pl.md` | This description in English and in Polish. |
+| `CHANGELOG.md`, `CHANGELOG.PL.md` | Changes in each version, in English and in Polish. |
 | `platformio.ini` | PlatformIO settings: games, board, framework, flash size, monitor. |
 | `partitions.csv`, `partitions_multi.csv` | Division of the flash memory: for a single game and for the multiloader. |
 | `sdkconfig.defaults` | ESP-IDF settings: PSRAM, cache, Wi-Fi buffers. |
@@ -155,13 +156,15 @@ Internal RAM holds the frame buffer, DMA buffers, task stacks and the variables 
 | `LICENSE` | License of the project: GNU GPL version 2. |
 | `licenses` | License texts of the DejaVu font and of Freedoom. |
 | `include/config.h` | Settings, described [below](#config-en). |
+| `include/version.h` | Program version, shown at the bottom of the web page. |
 
 ### `src`: hardware and startup
 
 | File | Contents |
 |---|---|
 | `main.c` | Hexen, Heretic, Doom and other games on the ESP32-S3: hardware startup and start of the game. |
-| `audio.c`, `audio.h` | Tasks that mix sound and music and send them to the MAX98357 (core 1). |
+| `audio.c`, `audio.h` | Tasks that mix sound and music and send them to the amplifier or codec (core 1). |
+| `es8311.c`, `es8311.h` | Configuration of the ES8311 codec, only for boards that have it. |
 | `buttons.c`, `buttons.h` | Reading of physical buttons with contact debouncing. |
 | `cpuload.c`, `cpuload.h` | Core load computed from the FreeRTOS run time counters. |
 | `language.c`, `language.h` | Texts in the language selected in config.h. |
@@ -232,7 +235,17 @@ The file is [`include/config.h`](include/config.h). After a change, build and up
 
 Do not use these GPIOs on an N16R8 module: 26-32 (flash), 33-37 (octal PSRAM), 19 and 20 (USB), 43 and 44 (serial port). 0, 3, 45 and 46 are read by the chip at startup, so be careful with them.
 
+#### Board
+
+| Field | Default | Meaning |
+|---|---|---|
+| `BOARD` | `ESP32S3N16R8` | Board model: `ESP32S3N16R8` (separate modules) or `ESP32S3_TOUCH_LCD_1_54` (Waveshare ESP32-S3-Touch-LCD-1.54). After changing it, build all games and the multiloader again. |
+
+The Waveshare board has its own blocks for the display (ST7789 240x240, picture scaled to 240x180), the SD card and the sound (ES8311 codec). Its three built-in buttons are LEFT (BOOT, GPIO 0), FIRE (PLUS, GPIO 4) and MENU (PWR, GPIO 5). The other `BTN_PIN_...` are `-1`, which means no button, so the rest of the controls is on the web pad.
+
 #### Display (SPI2)
+
+The tables below, also those for the SD card and sound, describe the `ESP32S3N16R8` board.
 
 | Field | Default | Meaning |
 |---|---|---|
@@ -245,8 +258,10 @@ Do not use these GPIOs on an N16R8 module: 26-32 (flash), 33-37 (octal PSRAM), 1
 | `LCD_PIN_BL` | `21` | Backlight, -1 if wired to 3V3. |
 | `LCD_BL_ON_LEVEL` | `1` | Level that turns the backlight on. |
 | `LCD_SPI_HZ` | `(40 * 1000 * 1000)` | SPI clock frequency in Hz. If the picture has glitches, lower it to 20 MHz. |
-| `LCD_ROTATE_180` | `true` | true = picture rotated by 180 degrees, for a display mounted upside down; false = normal position. |
-| `LCD_GAP_X`, `LCD_GAP_Y` | `0` | Offset of the picture in the memory of the display. Used only when the size is other than 320x240. |
+| `LCD_ROTATION` | `LCD_ROTATE_180` | Picture rotation, clockwise: `LCD_ROTATE_0`, `LCD_ROTATE_90`, `LCD_ROTATE_180` or `LCD_ROTATE_270`. On a 320x240 display 90 and 270 give a vertical screen and need `LCD_SCALING` 1 and a picture such as 240x180. |
+| `LCD_SCALING` | `0` | 1 = picture scaled to the size below; 0 = no scaling, the scaling code is not compiled. |
+| `LCD_PICTURE_WIDTH`, `LCD_PICTURE_HEIGHT` | `320`, `240` | Size of the picture on the display. Used only when `LCD_SCALING` is 1. |
+| `LCD_GAP_X`, `LCD_GAP_Y` | `0` | Offset of the picture in the memory of the display, for `LCD_ROTATE_0`. Used only when `LCD_SCALING` is 1. |
 
 Each display type has its own block with the settings below. Only the block chosen in `LCD_DRIVER` is used.
 
@@ -259,7 +274,7 @@ Each display type has its own block with the settings below. Only the block chos
 | `LCD_COLOR_BGR` | `true` | `false` | Color order. Change it if red and blue are swapped. |
 | `LCD_INVERT_COLORS` | `false` | `true` | Change it if the picture looks like a negative. |
 
-**Another display.** The program always draws a 320x240 picture (the game itself is 320x200). When `LCD_WIDTH` or `LCD_HEIGHT` is different, `lcd.c` also compiles the `send_scaled()` function, which scales the picture to the display, keeps its proportions and centers it. At 320x240 this code is not in the program. To add a display type:
+**Another display.** The program always draws a 320x240 picture (the game itself is 320x200). A display of another size needs `LCD_SCALING` 1, otherwise the build stops with an error. `lcd.c` then also compiles the `send_scaled()` function, which scales the picture to `LCD_PICTURE_WIDTH` x `LCD_PICTURE_HEIGHT` and centers it. The original proportions are 4:3, for example 240x180. With `LCD_SCALING` 0 this code is not in the program. To add a display type:
 
 1. In `config.h` add its number next to `LCD_ST7789` and its own block of settings.
 2. In `lcd.c` include the header of its driver and create the driver in `new_panel()`.
@@ -321,10 +336,11 @@ The driver must accept 16-bit colors (RGB565). The ILI9488 on SPI accepts only 3
 | `FREEDOOM2_SAVE_DIR` | `SD_MOUNT_POINT "/freedoom2"` | Directory for the saved games and settings of Freedoom: Phase 2. |
 | `FREEDOOM2_BIN_PATH` | `SD_MOUNT_POINT "/freedoom2.bin"` | Freedoom: Phase 2 program on the card, used only by the multiloader. |
 
-#### MAX98357 sound (I2S)
+#### Sound (I2S)
 
 | Field | Default | Meaning |
 |---|---|---|
+| `SOUND_DRIVER` | `SOUND_MAX98357` | Sound chip: `SOUND_MAX98357` or `SOUND_ES8311`. The ES8311 also needs `I2S_PIN_MCLK`, `I2C_PIN_SDA`, `I2C_PIN_SCL` and `SOUND_PIN_AMP` (amplifier switch). |
 | `I2S_PIN_BCLK` | `5` | Bit clock (BCLK). |
 | `I2S_PIN_LRC` | `6` | Left/right channel clock (LRC). |
 | `I2S_PIN_DIN` | `4` | Audio data to the amplifier (DIN). |
