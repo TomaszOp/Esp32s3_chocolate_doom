@@ -39,8 +39,8 @@ void doom_init(void)
 {
     memcpy(states, states_flash, sizeof(states));
     memcpy(mobjinfo, mobjinfo_flash, sizeof(mobjinfo));
-#if defined(GAME_FREEDOOM1) || defined(GAME_FREEDOOM2)
-    // Zapisy duzych poziomow Freedoom przekraczaja limit oryginalnego Dooma (176 KB).
+#if defined(GAME_FREEDOOM1) || defined(GAME_FREEDOOM2) || defined(GAME_HACX)
+    // Zapisy duzych poziomow Freedoom i Hacx przekraczaja limit oryginalnego Dooma (176 KB).
     vanilla_savegame_limit = 0;
 #endif
 }

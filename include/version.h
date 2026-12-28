@@ -12,4 +12,4 @@
 
 /// @brief Program version. \n
 /// Wersja programu.
-#define PROGRAM_VERSION     "1.0.2"
+#define PROGRAM_VERSION     "1.2.0"

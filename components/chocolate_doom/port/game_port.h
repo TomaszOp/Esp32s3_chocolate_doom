@@ -34,6 +34,8 @@
 #define GAME_NAME   "Freedoom: Phase 1"
 #elif defined(GAME_FREEDOOM2)
 #define GAME_NAME   "Freedoom: Phase 2"
+#elif defined(GAME_HACX)
+#define GAME_NAME   "Hacx"
 #elif defined(GAME_DOOM)
 #define GAME_NAME   "Doom"
 #elif defined(GAME_MULTILOADER)

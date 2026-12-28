@@ -1,7 +1,7 @@
 # Hexen, Heretic, Doom and other games for ESP32-S3
 
 **A port of [Chocolate Doom](https://www.chocolate-doom.org/) 3.1.1 (its Hexen, Heretic and Doom engines) to the ESP32-S3 microcontroller.**
-Play the original Doom from 1993, Doom II or Heretic from 1994, Hexen from 1995, both parts of Final Doom from 1996 (TNT: Evilution and The Plutonia Experiment) or the free Freedoom on a small board with an LCD, sound and a phone as the gamepad.
+Play the original Doom from 1993, Doom II or Heretic from 1994, Hexen from 1995, both parts of Final Doom from 1996 (TNT: Evilution and The Plutonia Experiment) or the free Freedoom and Hacx on a small board with an LCD, sound and a phone as the gamepad.
 
 <img src="images/freedoom1-title.png" width="280" alt="Freedoom: Phase 1 title screen"> <img src="images/freedoom2-title.png" width="280" alt="Freedoom: Phase 2 title screen">
 
@@ -9,9 +9,9 @@ Play the original Doom from 1993, Doom II or Heretic from 1994, Hexen from 1995,
 
 ## What it does
 
-- Runs the full games Hexen, Heretic, Doom, Doom II, TNT: Evilution, The Plutonia Experiment and Freedoom (Phase 1 and Phase 2) at the original resolution of 320x200. Hexen and Heretic reach about 34 frames per second (all games are limited to 35).
-- One project contains all eight games. You [choose the game](#choosing-the-game) when uploading the program.
-- The optional [multiloader](#multiloader) shows a menu after power-on and runs any of the eight games from the SD card, without a computer.
+- Runs the full games Hexen, Heretic, Doom, Doom II, TNT: Evilution, The Plutonia Experiment, Freedoom (Phase 1 and Phase 2) and Hacx at the original resolution of 320x200. Hexen and Heretic reach about 34 frames per second (all games are limited to 35).
+- One project contains all nine games. You [choose the game](#choosing-the-game) when uploading the program.
+- The optional [multiloader](#multiloader) shows a menu after power-on and runs any of the nine games from the SD card, without a computer.
 - Runs on [two boards](#choosing-the-board): an ESP32-S3 N16R8 with separate modules or the Waveshare ESP32-S3-Touch-LCD-1.54, which has everything built in.
 - Shows the picture on an ILI9341 or ST7789 display. [Scales and rotates it](#picture-scaling-and-rotation) for displays of another size or position.
 - Plays sound effects and music through a MAX98357 amplifier or an ES8311 codec. The music comes from an emulated AdLib (OPL2) card.
@@ -53,6 +53,7 @@ In both cases also:
 - An SD card formatted as FAT32 (exFAT does not work).
 - The data file from your own copy of the game: `hexen.wad` (tested with version 1.1, 20,083,672 bytes), `heretic.wad` (tested with Shadow of the Serpent Riders, 14,189,976 bytes), `doom.wad` (tested with The Ultimate Doom, 12,408,292 bytes), `doom2.wad` (tested with version 1.666, 14,943,400 bytes), `tnt.wad` (tested on a computer with version 1.9, 18,195,736 bytes) or `plutonia.wad` (tested on a computer with version 1.9, 17,420,824 bytes). The files are not part of this project.
 - For Freedoom: `freedoom1.wad` (Phase 1) or `freedoom2.wad` (Phase 2) from the free [Freedoom 0.13.0](https://github.com/freedoom/freedoom/releases/tag/v0.13.0) package. Tested on a computer. Older versions may not work.
+- For Hacx: `hacx.wad` from the free [release 1.2](https://www.doomworld.com/idgames/themes/hacx/hacx12) (tested on a computer, 19,321,722 bytes). It must be version 1.2, the standalone game. Older releases need the Doom II file and do not work here.
 
 ## Choosing the board
 
@@ -132,10 +133,10 @@ If the LED input of your module draws the backlight current directly, connect it
 Choose the display type with `LCD_DRIVER` in [`include/config.h`](include/config.h): `LCD_ILI9341` or `LCD_ST7789`. The type is built into every program, so after changing it build all games and the multiloader again:
 
 ```
-pio run -e hexen -e heretic -e doom -e doom2 -e tnt -e plutonia -e freedoom1 -e freedoom2 -e multiloader
+pio run -e hexen -e heretic -e doom -e doom2 -e tnt -e plutonia -e freedoom1 -e freedoom2 -e hacx -e multiloader
 ```
 
-Then upload the program again and, if you use the multiloader, copy the new `.bin` files from the `sdcard` directory to the card.
+Then upload the program again and, if you use the multiloader, copy the new `.bin` files from the `sdcard/HellBox/bin` directory to `HellBox/bin` on the card.
 
 ### SD card reader
 
@@ -178,7 +179,7 @@ Each button connects its GPIO to GND. No resistors are needed.
 | INV_USE | 16 | use the selected item; Doom: not used | |
 | MENU | 15 | open the menu | close the menu |
 
-- "Doom" in the tables of this description also means the other games on its engine: Doom II, TNT: Evilution, The Plutonia Experiment and Freedoom.
+- "Doom" in the tables of this description also means the other games on its engine: Doom II, TNT: Evilution, The Plutonia Experiment, Freedoom and Hacx.
 - STRAFE + MENU shows the map.
 - In Heretic STRAFE + JUMP flies down. Flying works after using the Wings of Wrath.
 - On the title screen and during the demo any button opens the menu.
@@ -202,7 +203,8 @@ All settings are in [`include/config.h`](include/config.h). Upload the program a
 | `BUTTONS_ENABLED` | physical buttons |
 | `SOUND_DRIVER` | sound chip: `SOUND_MAX98357` or `SOUND_ES8311`, set together with the board |
 | `SOUND_VOLUME`, `MUSIC_ENABLED` | overall volume and music |
-| `HEXEN_WAD_PATH`, `HERETIC_WAD_PATH`, `DOOM_WAD_PATH`, `DOOM2_WAD_PATH`, `TNT_WAD_PATH`, `PLUTONIA_WAD_PATH`, `FREEDOOM1_WAD_PATH`, `FREEDOOM2_WAD_PATH` | data files on the card |
+| `MAIN_DIR` | directory on the card with all files of the program, `HellBox` by default. After changing it build all games and the multiloader again and rename the directory on the card. |
+| `HEXEN_WAD_PATH`, `HERETIC_WAD_PATH`, `DOOM_WAD_PATH`, `DOOM2_WAD_PATH`, `TNT_WAD_PATH`, `PLUTONIA_WAD_PATH`, `FREEDOOM1_WAD_PATH`, `FREEDOOM2_WAD_PATH`, `HACX_WAD_PATH` | data files on the card |
 | `LOG_MEMORY`, `LOG_CPU` | statistics in the console |
 
 Every field is described in [SOURCE.md](SOURCE.md#config-en). Do not publish `config.h` with your Wi-Fi password in it.
@@ -212,7 +214,7 @@ Every field is described in [SOURCE.md](SOURCE.md#config-en). Do not publish `co
 1. Install [Visual Studio Code](https://code.visualstudio.com/) with the [PlatformIO](https://platformio.org/install/ide?install=vscode) extension.
 2. Open the project directory. The Chocolate Doom sources must be in the `chocolate-doom-chocolate-doom-3.1.1` directory inside it. If they are missing, download the [3.1.1 release sources](https://github.com/chocolate-doom/chocolate-doom/releases/tag/chocolate-doom-3.1.1) and unpack them there.
 3. In `include/config.h` set [your board](#choosing-the-board) and check the other settings.
-4. Copy the WAD files of the games you want, for example `hexen.wad` or `freedoom1.wad`, to the main directory of the SD card and insert the card.
+4. Copy the WAD files of the games you want, for example `hexen.wad` or `freedoom1.wad`, to the `HellBox/wad` directory on the SD card and insert the card. The name `HellBox` is set by `MAIN_DIR` in `config.h`.
 5. Connect the board with a USB cable, [choose the game](#choosing-the-game) and click **Upload** in PlatformIO, or run one of these commands:
 
    ```
@@ -224,6 +226,7 @@ Every field is described in [SOURCE.md](SOURCE.md#config-en). Do not publish `co
    pio run -e plutonia -t upload -t monitor
    pio run -e freedoom1 -t upload -t monitor
    pio run -e freedoom2 -t upload -t monitor
+   pio run -e hacx -t upload -t monitor
    ```
 
    The first build takes longer, because PlatformIO downloads ESP-IDF.
@@ -233,25 +236,33 @@ On the first start the program copies graphics and sounds from the card to flash
 
 ### Choosing the game
 
-Each game is a separate PlatformIO environment: `hexen`, `heretic`, `doom`, `doom2`, `tnt`, `plutonia`, `freedoom1` or `freedoom2`. In Visual Studio Code click the environment name on the blue bar at the bottom (for example `env:hexen`) and select another one, then click **Upload**. Without a selection, `hexen` is used.
+Each game is a separate PlatformIO environment: `hexen`, `heretic`, `doom`, `doom2`, `tnt`, `plutonia`, `freedoom1`, `freedoom2` or `hacx`. In Visual Studio Code click the environment name on the blue bar at the bottom (for example `env:hexen`) and select another one, then click **Upload**. Without a selection, `hexen` is used.
 
 - The flash holds one game at a time, so after changing the game the first start copies its data from the card again.
 - Saved games and settings are kept separately, in a directory with the name of the environment on the card, for example `doom2`.
 - The Wi-Fi settings are shared by all games.
 - In `tnt.wad` with the size of 18,195,736 bytes the yellow key on the secret level MAP31 appears only in a network game. This is an error of that edition of the game.
 - Freedoom does not fit in flash completely. Most sounds, and in Phase 2 also some of the floor pictures, are read from the card when first needed, so the game may stutter briefly.
+- Hacx fits in flash completely when uploaded as a single game. In the multiloader most of the music, two sounds and the full screen pictures are read from the card.
 - The engine also knows `doom1.wad` (the shareware version of Doom, set it in `DOOM_WAD_PATH`). This file has not been tested here. Set a separate directory for its saved games, because they do not fit the other games.
 
 ### Multiloader
 
-The `multiloader` environment replaces the single game with a menu of all eight games. Each game is a program file and a WAD file on the SD card, so you change the game without a computer. The menu shows only the games whose WAD files are on the card.
+The `multiloader` environment replaces the single game with a menu of all nine games. Each game is a program file and a WAD file on the SD card, so you change the game without a computer. The menu shows only the games whose WAD files are on the card.
 
-1. Build the games. Each build saves its program in the `sdcard` directory of the project, for example `sdcard/doom.bin`. All games at once (leave out the ones you do not have):
+1. Build the games. Each build saves its program in the `sdcard/HellBox/bin` directory of the project, for example `sdcard/HellBox/bin/doom.bin`. All games at once (leave out the ones you do not have):
 
    ```
-   pio run -e hexen -e heretic -e doom -e doom2 -e tnt -e plutonia -e freedoom1 -e freedoom2
+   pio run -e hexen -e heretic -e doom -e doom2 -e tnt -e plutonia -e freedoom1 -e freedoom2 -e hacx
    ```
-2. Copy the `.bin` files from `sdcard` to the main directory of the SD card, next to the WAD files. Do not change their names.
+2. Copy the whole `sdcard/HellBox` directory to the main directory of the SD card and put the WAD files in `HellBox/wad`. Do not change the file names. The card then looks like this:
+
+   ```
+   HellBox/
+     bin/    doom.bin, hexen.bin, ...
+     wad/    doom.wad, hexen.wad, ...
+     save/   saved games and settings, created by the games
+   ```
 3. Upload the menu: `pio run -e multiloader -t upload -t monitor`, or select `env:multiloader` in Visual Studio Code.
 
 The menu shows one game at a time. RIGHT or DOWN goes to the next game, LEFT or UP to the previous one, and FIRE runs the game. In the serial console use the arrows and Enter.
@@ -361,9 +372,9 @@ The lines show the frame rate and free game memory, the load of cores 0 and 1 di
 | Problem | What to do |
 |---|---|
 | `SD card: ...` in the console | check the wiring and the FAT32 format, lower `SD_SPI_KHZ` |
-| `File /sdcard/hexen.wad: ...` (or `heretic.wad`, `doom.wad`, `doom2.wad` and so on) | the file must be in the main directory of the card and must have exactly this name |
-| `files missing` in the multiloader menu | the program of the game, for example `tnt.bin`, is not on the card |
-| A game is not in the multiloader menu | its WAD file must be in the main directory of the card and must have the name from `config.h` |
+| `File /sdcard/HellBox/wad/hexen.wad: ...` (or `heretic.wad`, `doom.wad`, `doom2.wad` and so on) | the file must be in the `HellBox/wad` directory on the card (`MAIN_DIR` in `config.h`) and must have exactly this name |
+| `files missing` in the multiloader menu | the program of the game, for example `tnt.bin`, is not in `HellBox/bin` on the card |
+| A game is not in the multiloader menu | its WAD file must be in the `HellBox/wad` directory on the card and must have the name from `config.h` |
 | `The program file is damaged` | build the game again and copy its `.bin` file to the card once more |
 | `libhexen.a: No such file` or a similar error after an update of the project | delete the `.pio/build` directory and build again |
 | White or black screen | check `BOARD`, `LCD_DRIVER`, the display wiring and the RESET pin |
@@ -388,3 +399,4 @@ The lines show the frame rate and free game memory, the load of cores 0 and 1 di
 - The font of the multiloader menu (`src/font.h`) was made from DejaVu Sans Bold. License text: [licenses/DejaVu.txt](licenses/DejaVu.txt).
 - Doom (1993) and Doom II (1994) were created by id Software. TNT: Evilution (1996) was created by TeamTNT and The Plutonia Experiment (1996) by Dario and Milo Casali; both were published by id Software. Heretic (1994) and Hexen: Beyond Heretic (1995) were created by Raven Software and published by id Software. The games, their data and names belong to their owners. This project is not affiliated with or endorsed by id Software, Raven Software or the owners of these games.
 - [Freedoom](https://freedoom.github.io/) is made by the Freedoom project contributors and is available under the BSD license. The pictures from Freedoom shown here contain its graphics: Copyright © 2001-2024 Contributors to the Freedoom project. License text: [licenses/Freedoom.txt](licenses/Freedoom.txt).
+- Hacx: Twitch 'n Kill (1997) was created by Banjo Software, and the standalone [release 1.2](https://www.doomworld.com/idgames/themes/hacx/hacx12) was prepared by Xaser and Blzut3. According to its description it can be distributed freely, but may not be used to make money. This project does not contain `hacx.wad`.

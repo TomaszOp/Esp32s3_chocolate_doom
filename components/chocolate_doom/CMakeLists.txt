@@ -15,9 +15,9 @@ if(GAME STREQUAL "multiloader")
     return()
 endif()
 
-# Katalog silnika: Doom II, TNT, Plutonia i Freedoom to ten sam silnik co Doom, z innym plikiem WAD.
+# Katalog silnika: Doom II, TNT, Plutonia, Freedoom i Hacx to ten sam silnik co Doom, z innym plikiem WAD.
 set(GAME_ENGINE ${GAME})
-if(GAME MATCHES "^(doom2|tnt|plutonia|freedoom1|freedoom2)$")
+if(GAME MATCHES "^(doom2|tnt|plutonia|freedoom1|freedoom2|hacx)$")
     set(GAME_ENGINE doom)
 endif()
 
@@ -71,16 +71,17 @@ foreach(name ${${GAME_ENGINE}_FILES})
 endforeach()
 
 # Niektore widoki we Freedoom maja wiecej plaszczyzn podlog i sufitow, niz pozwala oryginalny Doom, i gra
-# konczylaby sie bledem "no more visplanes". Zrodla zostaja niezmienione, wyzszy limit dostaje kopia pliku.
-if(GAME MATCHES "^freedoom")
+# konczylaby sie bledem "no more visplanes". W Hacx jest ich do 120 na 128, wiec tez dostaje zapas.
+# Zrodla zostaja niezmienione, wyzszy limit dostaje kopia pliku.
+if(GAME MATCHES "^(freedoom1|freedoom2|hacx)$")
     file(READ "${ENGINE}/doom/r_plane.c" R_PLANE)
-    string(REGEX REPLACE "(#define MAXVISPLANES[ \t]+)128" "\\1384" R_PLANE_FREEDOOM "${R_PLANE}")
-    if(R_PLANE_FREEDOOM STREQUAL R_PLANE)
+    string(REGEX REPLACE "(#define MAXVISPLANES[ \t]+)128" "\\1384" R_PLANE_COPY "${R_PLANE}")
+    if(R_PLANE_COPY STREQUAL R_PLANE)
         message(FATAL_ERROR "MAXVISPLANES not found in r_plane.c")
     endif()
-    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/freedoom/r_plane.c" "${R_PLANE_FREEDOOM}")
+    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/more_visplanes/r_plane.c" "${R_PLANE_COPY}")
     list(REMOVE_ITEM SOURCES "${ENGINE}/doom/r_plane.c")
-    list(APPEND SOURCES "${CMAKE_CURRENT_BINARY_DIR}/freedoom/r_plane.c")
+    list(APPEND SOURCES "${CMAKE_CURRENT_BINARY_DIR}/more_visplanes/r_plane.c")
 endif()
 if(NOT GAME_ENGINE STREQUAL "hexen")
     list(APPEND SOURCES "port/${GAME_ENGINE}_esp.c")

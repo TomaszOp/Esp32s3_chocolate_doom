@@ -40,6 +40,8 @@
 #define WAD_PATH        FREEDOOM1_WAD_PATH
 #elif defined(GAME_FREEDOOM2)
 #define WAD_PATH        FREEDOOM2_WAD_PATH
+#elif defined(GAME_HACX)
+#define WAD_PATH        HACX_WAD_PATH
 #elif defined(GAME_DOOM)
 #define WAD_PATH        DOOM_WAD_PATH
 #else
@@ -60,6 +62,8 @@
 #define SAVE_DIR        FREEDOOM1_SAVE_DIR
 #elif defined(GAME_FREEDOOM2)
 #define SAVE_DIR        FREEDOOM2_SAVE_DIR
+#elif defined(GAME_HACX)
+#define SAVE_DIR        HACX_SAVE_DIR
 #elif defined(GAME_DOOM)
 #define SAVE_DIR        DOOM_SAVE_DIR
 #else
@@ -201,6 +205,9 @@ static void game_task(void *arg)
     if ((err = audio_init()) != ESP_OK) {
         ESP_LOGW(TAG, "Sound disabled: %s", esp_err_to_name(err));
     }
+    // mkdir() tworzy tylko jeden poziom katalogow.
+    mkdir(SD_MOUNT_POINT "/" MAIN_DIR, 0777);
+    mkdir(SD_SAVE_DIR, 0777);
     if (mkdir(SAVE_DIR, 0777) != 0 && errno != EEXIST) {
         ESP_LOGW(TAG, "Cannot create %s, saved games will not work", SAVE_DIR);
     }

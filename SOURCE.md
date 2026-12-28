@@ -8,7 +8,7 @@ Contents: [Overview](#overview) · [Changes](#changes-compared-with-chocolate-do
 
 - Engine: Chocolate Doom 3.1.1, only the parts needed by the engines of Hexen, Heretic and Doom.
 - Framework: ESP-IDF 6.1.1 through PlatformIO (`platformio/espressif32@9.0.0`), without Arduino.
-- **The engine sources are not modified.** Only Freedoom is compiled with a changed copy of one file, see [Games](#games-in-one-project). The files that depend on a PC and the SDL2 library are replaced with new ones in `components/chocolate_doom/port`.
+- **The engine sources are not modified.** Only Freedoom and Hacx are compiled with a changed copy of one file, see [Games](#games-in-one-project). The files that depend on a PC and the SDL2 library are replaced with new ones in `components/chocolate_doom/port`.
 - The engine talks to the hardware only through the functions in `game_port.h`. Functions starting with `port_` are provided by the program in `src`, those starting with `game_` by the engine.
 
 ```
@@ -49,13 +49,14 @@ How the replacement works without changing the engine:
 
 ## Games in one project
 
-The project contains eight games on three engines. The game is chosen when the program is built. Each PlatformIO environment (`hexen`, `heretic`, `doom`, `doom2`, `tnt`, `plutonia`, `freedoom1`, `freedoom2`) passes its name to CMake as the `GAME` variable.
+The project contains nine games on three engines. The game is chosen when the program is built. Each PlatformIO environment (`hexen`, `heretic`, `doom`, `doom2`, `tnt`, `plutonia`, `freedoom1`, `freedoom2`, `hacx`) passes its name to CMake as the `GAME` variable.
 
 | Element | How it depends on the game |
 |---|---|
-| Engine | `components/chocolate_doom/CMakeLists.txt` compiles the shared files of Chocolate Doom and the `src/hexen`, `src/heretic` or `src/doom` directory. Doom II, TNT, Plutonia and Freedoom use the `src/doom` engine. |
+| Engine | `components/chocolate_doom/CMakeLists.txt` compiles the shared files of Chocolate Doom and the `src/hexen`, `src/heretic` or `src/doom` directory. Doom II, TNT, Plutonia, Freedoom and Hacx use the `src/doom` engine. |
 | Freedoom | Its levels are larger than the original Doom allows. `CMakeLists.txt` compiles a copy of `r_plane.c` with `MAXVISPLANES` raised from 128 to 384, and `doom_esp.c` turns off the size limit of saved games. |
-| `GAME_HEXEN`, `GAME_HERETIC`, `GAME_DOOM` | Defined in the main `CMakeLists.txt`, visible in the whole program. Doom II has both `GAME_DOOM` and `GAME_DOOM2`, and in the same way TNT, Plutonia and Freedoom, for example `GAME_DOOM` and `GAME_TNT`. |
+| Hacx | Its changes to Doom II are in the `DEHACKED` lump in the WAD file. The engine loads it by itself when the file is named `hacx.wad` and changes the tables copied to PSRAM. Hacx gets the same higher limits as Freedoom, because saved games of MAP08 and MAP12 can exceed the Doom limit and views have up to 120 of 128 visplanes. |
+| `GAME_HEXEN`, `GAME_HERETIC`, `GAME_DOOM` | Defined in the main `CMakeLists.txt`, visible in the whole program. Doom II has both `GAME_DOOM` and `GAME_DOOM2`, and in the same way TNT, Plutonia, Freedoom and Hacx, for example `GAME_DOOM` and `GAME_TNT`. |
 | `GAME_NAME` | Name of the game in `game_port.h`, used in the log and on the web page. |
 | Data and saved games | Separate files and directories on the card, set in `config.h`. The copy in flash belongs to the game that ran last. |
 | Buttons | Button 6 is jump in Hexen and fly up in Heretic. Button 12, fly down, exists only in Heretic. In the games on the Doom engine button 9 is the previous weapon, and buttons 6 and 10 are not used. |
@@ -67,7 +68,7 @@ The other modules, the display, sound, SD card and Wi-Fi, are the same in all ga
 
 ## Multiloader
 
-The `multiloader` environment builds a menu (`menu.c`) instead of a game. It uses the same display, card, buttons and Wi-Fi modules, but has no game engine and no sound. `GAME_MULTILOADER` is defined instead of the name of a game. The menu knows all eight games (the `games` table in `menu.c`) and shows those whose WAD files are on the card.
+The `multiloader` environment builds a menu (`menu.c`) instead of a game. It uses the same display, card, buttons and Wi-Fi modules, but has no game engine and no sound. `GAME_MULTILOADER` is defined instead of the name of a game. The menu knows all nine games (the `games` table in `menu.c`) and shows those whose WAD files are on the card.
 
 | Flash partition (`partitions_multi.csv`) | Size | Contents |
 |---|---|---|
@@ -77,7 +78,7 @@ The `multiloader` environment builds a menu (`menu.c`) instead of a game. It use
 | `otadata` | 8 KB | which program to start |
 | `wad` | 12.6 MB | copy of the data from the WAD of the game |
 
-- **One game program for both modes.** A game finds its `wad` partition by name, and an ESP32-S3 program runs from any place in flash. The `.bin` file for the card is therefore the ordinary `firmware.bin`, saved in `sdcard` by `copy_game_bin.py`.
+- **One game program for both modes.** A game finds its `wad` partition by name, and an ESP32-S3 program runs from any place in flash. The `.bin` file for the card is therefore the ordinary `firmware.bin`, saved in `sdcard/HellBox/bin` by `copy_game_bin.py`.
 - **Copying.** `slot.c` compares the checksum at the end of the file with the program in `ota_0` and copies the file only when they differ. The checksum is also verified after copying.
 - **Return to the menu.** The bootloader is built with `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE`. It starts the selected game once and waits for the game to confirm that it works. The games never do that, so after every restart the bootloader returns to `factory`, the menu. No code in the games is needed, so it also works when a game hangs.
 - **Last game.** Before running a game the menu saves its name in NVS (group `menu`, key `last`) and selects it at the next start.
@@ -149,7 +150,7 @@ Internal RAM holds the frame buffer, DMA buffers, task stacks and the variables 
 | `partitions.csv`, `partitions_multi.csv` | Division of the flash memory: for a single game and for the multiloader. |
 | `sdkconfig.defaults` | ESP-IDF settings: PSRAM, cache, Wi-Fi buffers. |
 | `sdkconfig.multi.defaults` | Additional ESP-IDF settings of the multiloader. |
-| `copy_game_bin.py` | After building a game saves its program in the `sdcard` directory. |
+| `copy_game_bin.py` | Reads `MAIN_DIR` from `config.h`, creates `sdcard/readme.txt` and the card directories, and after building a game saves its program in `sdcard/HellBox/bin`. |
 | `refresh_sdkconfig.py` | Creates the ESP-IDF configuration again after a change in `sdkconfig.defaults`. |
 | `CMakeLists.txt` | Main build file of the ESP-IDF project. |
 | `Doxyfile` | Settings of the code documentation. |
@@ -314,30 +315,37 @@ The driver must accept 16-bit colors (RGB565). The ILI9488 on SPI accepts only 3
 | `SD_PIN_CS` | `3` | Card chip select. |
 | `SD_SPI_KHZ` | `20000` | SPI clock frequency in kHz. If the card has read errors, lower it, for example to 10000. |
 | `SD_MOUNT_POINT` | `"/sdcard"` | Directory under which the program sees the card. |
-| `HEXEN_WAD_PATH` | `SD_MOUNT_POINT "/hexen.wad"` | Hexen data file on the card. |
-| `HEXEN_SAVE_DIR` | `SD_MOUNT_POINT "/hexen"` | Directory for the saved games and settings of Hexen. |
-| `HEXEN_BIN_PATH` | `SD_MOUNT_POINT "/hexen.bin"` | Hexen program on the card, used only by the multiloader. |
-| `HERETIC_WAD_PATH` | `SD_MOUNT_POINT "/heretic.wad"` | Heretic data file on the card. |
-| `HERETIC_SAVE_DIR` | `SD_MOUNT_POINT "/heretic"` | Directory for the saved games and settings of Heretic. |
-| `HERETIC_BIN_PATH` | `SD_MOUNT_POINT "/heretic.bin"` | Heretic program on the card, used only by the multiloader. |
-| `DOOM_WAD_PATH` | `SD_MOUNT_POINT "/doom.wad"` | Doom data file on the card. Keep the original file name, because the game recognizes its version by it. |
-| `DOOM_SAVE_DIR` | `SD_MOUNT_POINT "/doom"` | Directory for the saved games and settings of Doom. |
-| `DOOM_BIN_PATH` | `SD_MOUNT_POINT "/doom.bin"` | Doom program on the card, used only by the multiloader. |
-| `DOOM2_WAD_PATH` | `SD_MOUNT_POINT "/doom2.wad"` | Doom II data file on the card. Keep the original file name here too. |
-| `DOOM2_SAVE_DIR` | `SD_MOUNT_POINT "/doom2"` | Directory for the saved games and settings of Doom II. |
-| `DOOM2_BIN_PATH` | `SD_MOUNT_POINT "/doom2.bin"` | Doom II program on the card, used only by the multiloader. |
-| `TNT_WAD_PATH` | `SD_MOUNT_POINT "/tnt.wad"` | TNT: Evilution data file on the card. Keep the original file name here too. |
-| `TNT_SAVE_DIR` | `SD_MOUNT_POINT "/tnt"` | Directory for the saved games and settings of TNT: Evilution. |
-| `TNT_BIN_PATH` | `SD_MOUNT_POINT "/tnt.bin"` | TNT: Evilution program on the card, used only by the multiloader. |
-| `PLUTONIA_WAD_PATH` | `SD_MOUNT_POINT "/plutonia.wad"` | The Plutonia Experiment data file on the card. Keep the original file name here too. |
-| `PLUTONIA_SAVE_DIR` | `SD_MOUNT_POINT "/plutonia"` | Directory for the saved games and settings of The Plutonia Experiment. |
-| `PLUTONIA_BIN_PATH` | `SD_MOUNT_POINT "/plutonia.bin"` | The Plutonia Experiment program on the card, used only by the multiloader. |
-| `FREEDOOM1_WAD_PATH` | `SD_MOUNT_POINT "/freedoom1.wad"` | Freedoom: Phase 1 data file on the card. Keep the original file name here too. |
-| `FREEDOOM1_SAVE_DIR` | `SD_MOUNT_POINT "/freedoom1"` | Directory for the saved games and settings of Freedoom: Phase 1. |
-| `FREEDOOM1_BIN_PATH` | `SD_MOUNT_POINT "/freedoom1.bin"` | Freedoom: Phase 1 program on the card, used only by the multiloader. |
-| `FREEDOOM2_WAD_PATH` | `SD_MOUNT_POINT "/freedoom2.wad"` | Freedoom: Phase 2 data file on the card. Keep the original file name here too. |
-| `FREEDOOM2_SAVE_DIR` | `SD_MOUNT_POINT "/freedoom2"` | Directory for the saved games and settings of Freedoom: Phase 2. |
-| `FREEDOOM2_BIN_PATH` | `SD_MOUNT_POINT "/freedoom2.bin"` | Freedoom: Phase 2 program on the card, used only by the multiloader. |
+| `MAIN_DIR` | `"HellBox"` | Directory on the card with all files of the program. 1-32 characters: letters a-z and A-Z, digits, `_` and `-`. After a change build all games and the multiloader again and rename the directory on the card. |
+| `SD_BIN_DIR` | `SD_MOUNT_POINT "/" MAIN_DIR "/bin"` | Directory with the game programs, used only by the multiloader. |
+| `SD_WAD_DIR` | `SD_MOUNT_POINT "/" MAIN_DIR "/wad"` | Directory with the WAD files. |
+| `SD_SAVE_DIR` | `SD_MOUNT_POINT "/" MAIN_DIR "/save"` | Directory with the saved games and settings, a separate one inside for each game. |
+| `HEXEN_WAD_PATH` | `SD_WAD_DIR "/hexen.wad"` | Hexen data file on the card. |
+| `HEXEN_SAVE_DIR` | `SD_SAVE_DIR "/hexen"` | Directory for the saved games and settings of Hexen. |
+| `HEXEN_BIN_PATH` | `SD_BIN_DIR "/hexen.bin"` | Hexen program on the card, used only by the multiloader. |
+| `HERETIC_WAD_PATH` | `SD_WAD_DIR "/heretic.wad"` | Heretic data file on the card. |
+| `HERETIC_SAVE_DIR` | `SD_SAVE_DIR "/heretic"` | Directory for the saved games and settings of Heretic. |
+| `HERETIC_BIN_PATH` | `SD_BIN_DIR "/heretic.bin"` | Heretic program on the card, used only by the multiloader. |
+| `DOOM_WAD_PATH` | `SD_WAD_DIR "/doom.wad"` | Doom data file on the card. Keep the original file name, because the game recognizes its version by it. |
+| `DOOM_SAVE_DIR` | `SD_SAVE_DIR "/doom"` | Directory for the saved games and settings of Doom. |
+| `DOOM_BIN_PATH` | `SD_BIN_DIR "/doom.bin"` | Doom program on the card, used only by the multiloader. |
+| `DOOM2_WAD_PATH` | `SD_WAD_DIR "/doom2.wad"` | Doom II data file on the card. Keep the original file name here too. |
+| `DOOM2_SAVE_DIR` | `SD_SAVE_DIR "/doom2"` | Directory for the saved games and settings of Doom II. |
+| `DOOM2_BIN_PATH` | `SD_BIN_DIR "/doom2.bin"` | Doom II program on the card, used only by the multiloader. |
+| `TNT_WAD_PATH` | `SD_WAD_DIR "/tnt.wad"` | TNT: Evilution data file on the card. Keep the original file name here too. |
+| `TNT_SAVE_DIR` | `SD_SAVE_DIR "/tnt"` | Directory for the saved games and settings of TNT: Evilution. |
+| `TNT_BIN_PATH` | `SD_BIN_DIR "/tnt.bin"` | TNT: Evilution program on the card, used only by the multiloader. |
+| `PLUTONIA_WAD_PATH` | `SD_WAD_DIR "/plutonia.wad"` | The Plutonia Experiment data file on the card. Keep the original file name here too. |
+| `PLUTONIA_SAVE_DIR` | `SD_SAVE_DIR "/plutonia"` | Directory for the saved games and settings of The Plutonia Experiment. |
+| `PLUTONIA_BIN_PATH` | `SD_BIN_DIR "/plutonia.bin"` | The Plutonia Experiment program on the card, used only by the multiloader. |
+| `FREEDOOM1_WAD_PATH` | `SD_WAD_DIR "/freedoom1.wad"` | Freedoom: Phase 1 data file on the card. Keep the original file name here too. |
+| `FREEDOOM1_SAVE_DIR` | `SD_SAVE_DIR "/freedoom1"` | Directory for the saved games and settings of Freedoom: Phase 1. |
+| `FREEDOOM1_BIN_PATH` | `SD_BIN_DIR "/freedoom1.bin"` | Freedoom: Phase 1 program on the card, used only by the multiloader. |
+| `FREEDOOM2_WAD_PATH` | `SD_WAD_DIR "/freedoom2.wad"` | Freedoom: Phase 2 data file on the card. Keep the original file name here too. |
+| `FREEDOOM2_SAVE_DIR` | `SD_SAVE_DIR "/freedoom2"` | Directory for the saved games and settings of Freedoom: Phase 2. |
+| `FREEDOOM2_BIN_PATH` | `SD_BIN_DIR "/freedoom2.bin"` | Freedoom: Phase 2 program on the card, used only by the multiloader. |
+| `HACX_WAD_PATH` | `SD_WAD_DIR "/hacx.wad"` | Hacx data file on the card, version 1.2. Keep the original file name here too. |
+| `HACX_SAVE_DIR` | `SD_SAVE_DIR "/hacx"` | Directory for the saved games and settings of Hacx. |
+| `HACX_BIN_PATH` | `SD_BIN_DIR "/hacx.bin"` | Hacx program on the card, used only by the multiloader. |
 
 #### Sound (I2S)
 
@@ -388,4 +396,4 @@ The page repeats the pressed buttons every 250 ms. When nothing arrives for a se
 - **New source file in `src`:** add it to `src/CMakeLists.txt`.
 - **ESP-IDF settings:** change `sdkconfig.defaults`, not files such as `sdkconfig.hexen` or `sdkconfig.doom2`, which are generated.
 - **Code documentation:** run `doxygen` in the project directory and open `docs/html/index.html`. The descriptions in the code are in English and Polish.
-- **Build:** `pio run -e doom`. **Upload and monitor:** `pio run -e doom -t upload -t monitor`. The other games are `hexen`, `heretic`, `doom2`, `tnt`, `plutonia`, `freedoom1` and `freedoom2`, and the menu is `multiloader`.
+- **Build:** `pio run -e doom`. **Upload and monitor:** `pio run -e doom -t upload -t monitor`. The other games are `hexen`, `heretic`, `doom2`, `tnt`, `plutonia`, `freedoom1`, `freedoom2` and `hacx`, and the menu is `multiloader`.

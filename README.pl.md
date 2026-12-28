@@ -1,7 +1,7 @@
 # Hexen, Heretic, Doom i inne gry na ESP32-S3
 
 **Port [Chocolate Doom](https://www.chocolate-doom.org/) 3.1.1 (jego silników Hexen, Heretic i Doom) na mikrokontroler ESP32-S3.**
-Oryginalny Doom z 1993, Doom II lub Heretic z 1994, Hexen z 1995, obie części Final Doom z 1996 roku (TNT: Evilution i The Plutonia Experiment) albo darmowy Freedoom na małej płytce z ekranem LCD, dźwiękiem i telefonem w roli pada.
+Oryginalny Doom z 1993, Doom II lub Heretic z 1994, Hexen z 1995, obie części Final Doom z 1996 roku (TNT: Evilution i The Plutonia Experiment) albo darmowe Freedoom i Hacx na małej płytce z ekranem LCD, dźwiękiem i telefonem w roli pada.
 
 <img src="images/freedoom1-title.png" width="280" alt="Ekran tytułowy Freedoom: Phase 1"> <img src="images/freedoom2-title.png" width="280" alt="Ekran tytułowy Freedoom: Phase 2">
 
@@ -9,9 +9,9 @@ Oryginalny Doom z 1993, Doom II lub Heretic z 1994, Hexen z 1995, obie części 
 
 ## Co umożliwia program
 
-- Uruchamia pełne gry Hexen, Heretic, Doom, Doom II, TNT: Evilution, The Plutonia Experiment i Freedoom (Phase 1 i Phase 2) w oryginalnej rozdzielczości 320x200. Hexen i Heretic osiągają około 34 klatki na sekundę (wszystkie gry mają limit 35).
-- Jeden projekt zawiera wszystkie osiem gier. [Grę wybiera się](#wybór-gry) przy wgrywaniu programu.
-- Dodatkowy program [multiloader](#multiloader-menu-gier) pokazuje po włączeniu menu i uruchamia z karty SD każdą z ośmiu gier, bez komputera.
+- Uruchamia pełne gry Hexen, Heretic, Doom, Doom II, TNT: Evilution, The Plutonia Experiment, Freedoom (Phase 1 i Phase 2) i Hacx w oryginalnej rozdzielczości 320x200. Hexen i Heretic osiągają około 34 klatki na sekundę (wszystkie gry mają limit 35).
+- Jeden projekt zawiera wszystkie dziewięć gier. [Grę wybiera się](#wybór-gry) przy wgrywaniu programu.
+- Dodatkowy program [multiloader](#multiloader-menu-gier) pokazuje po włączeniu menu i uruchamia z karty SD każdą z dziewięciu gier, bez komputera.
 - Działa na [dwóch płytkach](#wybór-płytki): ESP32-S3 N16R8 z osobnymi modułami albo Waveshare ESP32-S3-Touch-LCD-1.54, która ma wszystko wbudowane.
 - Pokazuje obraz na ekranie ILI9341 albo ST7789. [Skaluje go i obraca](#skalowanie-i-obrót-obrazu) dla ekranów o innym rozmiarze i ustawieniu.
 - Odtwarza efekty dźwiękowe i muzykę przez wzmacniacz MAX98357 albo kodek ES8311. Muzykę tworzy emulowana karta AdLib (OPL2).
@@ -53,6 +53,7 @@ W obu przypadkach także:
 - Karta SD sformatowana jako FAT32 (exFAT nie działa).
 - Plik z danymi z własnej kopii gry: `hexen.wad` (sprawdzany w wersji 1.1, 20 083 672 bajty), `heretic.wad` (sprawdzany w wersji Shadow of the Serpent Riders, 14 189 976 bajtów), `doom.wad` (sprawdzany w wersji The Ultimate Doom, 12 408 292 bajty), `doom2.wad` (sprawdzany w wersji 1.666, 14 943 400 bajtów), `tnt.wad` (sprawdzany na komputerze w wersji 1.9, 18 195 736 bajtów) albo `plutonia.wad` (sprawdzany na komputerze w wersji 1.9, 17 420 824 bajty). Pliki nie są częścią projektu.
 - Dla Freedoom: `freedoom1.wad` (Phase 1) albo `freedoom2.wad` (Phase 2) z darmowej paczki [Freedoom 0.13.0](https://github.com/freedoom/freedoom/releases/tag/v0.13.0). Sprawdzane na komputerze. Starsze wersje mogą nie działać.
+- Dla Hacx: `hacx.wad` z darmowego [wydania 1.2](https://www.doomworld.com/idgames/themes/hacx/hacx12) (sprawdzany na komputerze, 19 321 722 bajty). Musi to być wersja 1.2, samodzielna gra. Starsze wydania wymagają pliku Dooma II i tu nie działają.
 
 ## Wybór płytki
 
@@ -132,10 +133,10 @@ Jeśli wejście LED w Twoim module pobiera bezpośrednio prąd podświetlenia, p
 Typ ekranu wybiera `LCD_DRIVER` w [`include/config.h`](include/config.h): `LCD_ILI9341` albo `LCD_ST7789`. Typ jest wbudowany w każdy program, więc po jego zmianie skompiluj od nowa wszystkie gry i multiloader:
 
 ```
-pio run -e hexen -e heretic -e doom -e doom2 -e tnt -e plutonia -e freedoom1 -e freedoom2 -e multiloader
+pio run -e hexen -e heretic -e doom -e doom2 -e tnt -e plutonia -e freedoom1 -e freedoom2 -e hacx -e multiloader
 ```
 
-Potem wgraj program ponownie, a jeśli używasz multiloadera, skopiuj nowe pliki `.bin` z katalogu `sdcard` na kartę.
+Potem wgraj program ponownie, a jeśli używasz multiloadera, skopiuj nowe pliki `.bin` z katalogu `sdcard/HellBox/bin` do `HellBox/bin` na karcie.
 
 ### Czytnik kart SD
 
@@ -178,7 +179,7 @@ Każdy przycisk łączy swój GPIO z GND. Rezystory nie są potrzebne.
 | INV_USE | 16 | użycie wybranego przedmiotu, Doom: nieużywany | |
 | MENU | 15 | otwarcie menu | zamknięcie menu |
 
-- „Doom” w tabelach tego opisu oznacza też inne gry na jego silniku: Doom II, TNT: Evilution, The Plutonia Experiment i Freedoom.
+- „Doom” w tabelach tego opisu oznacza też inne gry na jego silniku: Doom II, TNT: Evilution, The Plutonia Experiment, Freedoom i Hacx.
 - STRAFE + MENU pokazuje mapę.
 - W Hereticu STRAFE + JUMP to lot w dół. Lot działa po użyciu skrzydeł (Wings of Wrath).
 - Na ekranie tytułowym i podczas pokazu dowolny przycisk otwiera menu.
@@ -202,7 +203,8 @@ Wszystkie ustawienia są w pliku [`include/config.h`](include/config.h). Po zmia
 | `BUTTONS_ENABLED` | fizyczne przyciski |
 | `SOUND_DRIVER` | układ dźwięku: `SOUND_MAX98357` albo `SOUND_ES8311`, ustawiany razem z płytką |
 | `SOUND_VOLUME`, `MUSIC_ENABLED` | ogólna głośność i muzyka |
-| `HEXEN_WAD_PATH`, `HERETIC_WAD_PATH`, `DOOM_WAD_PATH`, `DOOM2_WAD_PATH`, `TNT_WAD_PATH`, `PLUTONIA_WAD_PATH`, `FREEDOOM1_WAD_PATH`, `FREEDOOM2_WAD_PATH` | pliki z danymi gier na karcie |
+| `MAIN_DIR` | katalog na karcie ze wszystkimi plikami programu, domyślnie `HellBox`. Po zmianie skompiluj od nowa wszystkie gry i multiloader i zmień nazwę katalogu na karcie. |
+| `HEXEN_WAD_PATH`, `HERETIC_WAD_PATH`, `DOOM_WAD_PATH`, `DOOM2_WAD_PATH`, `TNT_WAD_PATH`, `PLUTONIA_WAD_PATH`, `FREEDOOM1_WAD_PATH`, `FREEDOOM2_WAD_PATH`, `HACX_WAD_PATH` | pliki z danymi gier na karcie |
 | `LOG_MEMORY`, `LOG_CPU` | statystyki w konsoli |
 
 Opis każdego pola jest w [SOURCE.pl.md](SOURCE.pl.md#config-pl). Nie publikuj pliku `config.h` z hasłem do swojej sieci Wi-Fi.
@@ -212,7 +214,7 @@ Opis każdego pola jest w [SOURCE.pl.md](SOURCE.pl.md#config-pl). Nie publikuj p
 1. Zainstaluj [Visual Studio Code](https://code.visualstudio.com/) z dodatkiem [PlatformIO](https://platformio.org/install/ide?install=vscode).
 2. Otwórz katalog projektu. Źródła Chocolate Doom muszą być w nim w katalogu `chocolate-doom-chocolate-doom-3.1.1`. Jeśli ich nie ma, pobierz [źródła wydania 3.1.1](https://github.com/chocolate-doom/chocolate-doom/releases/tag/chocolate-doom-3.1.1) i rozpakuj je tam.
 3. W `include/config.h` ustaw [swoją płytkę](#wybór-płytki) i sprawdź pozostałe ustawienia.
-4. Skopiuj pliki WAD wybranych gier, na przykład `hexen.wad` albo `freedoom1.wad`, do głównego katalogu karty SD i włóż kartę.
+4. Skopiuj pliki WAD wybranych gier, na przykład `hexen.wad` albo `freedoom1.wad`, do katalogu `HellBox/wad` na karcie SD i włóż kartę. Nazwę `HellBox` ustawia `MAIN_DIR` w `config.h`.
 5. Podłącz płytkę kablem USB, [wybierz grę](#wybór-gry) i kliknij **Upload** w PlatformIO albo uruchom jedno z tych poleceń:
 
    ```
@@ -224,6 +226,7 @@ Opis każdego pola jest w [SOURCE.pl.md](SOURCE.pl.md#config-pl). Nie publikuj p
    pio run -e plutonia -t upload -t monitor
    pio run -e freedoom1 -t upload -t monitor
    pio run -e freedoom2 -t upload -t monitor
+   pio run -e hacx -t upload -t monitor
    ```
 
    Pierwsza kompilacja trwa dłużej, bo PlatformIO pobiera ESP-IDF.
@@ -233,25 +236,33 @@ Przy pierwszym uruchomieniu program kopiuje grafikę i dźwięki z karty do pami
 
 ### Wybór gry
 
-Każda gra to osobne środowisko PlatformIO: `hexen`, `heretic`, `doom`, `doom2`, `tnt`, `plutonia`, `freedoom1` albo `freedoom2`. W Visual Studio Code kliknij nazwę środowiska na niebieskim pasku na dole (na przykład `env:hexen`) i wybierz inne, a potem kliknij **Upload**. Bez wyboru używane jest `hexen`.
+Każda gra to osobne środowisko PlatformIO: `hexen`, `heretic`, `doom`, `doom2`, `tnt`, `plutonia`, `freedoom1`, `freedoom2` albo `hacx`. W Visual Studio Code kliknij nazwę środowiska na niebieskim pasku na dole (na przykład `env:hexen`) i wybierz inne, a potem kliknij **Upload**. Bez wyboru używane jest `hexen`.
 
 - We flash mieści się jedna gra naraz, dlatego po zmianie gry pierwsze uruchomienie znowu kopiuje jej dane z karty.
 - Zapisy i ustawienia gier są osobno, na karcie w katalogu o nazwie środowiska, na przykład `doom2`.
 - Ustawienia Wi-Fi są wspólne dla wszystkich gier.
 - W pliku `tnt.wad` o rozmiarze 18 195 736 bajtów żółty klucz na tajnym poziomie MAP31 pojawia się tylko w grze sieciowej. To błąd tego wydania gry.
 - Freedoom nie mieści się w całości we flash. Większość dźwięków, a w Phase 2 także część obrazów podłóg, jest czytana z karty przy pierwszym użyciu, więc gra może na chwilę przyciąć.
+- Hacx mieści się we flash w całości, gdy jest wgrany jako pojedyncza gra. W programie multiloader z karty są czytane większość utworów muzyki, dwa dźwięki i obrazy na cały ekran.
 - Silnik zna też `doom1.wad` (wersja demonstracyjna Dooma, ustaw go w `DOOM_WAD_PATH`). Ten plik nie był tu sprawdzany. Dla jego zapisów ustaw osobny katalog, bo nie pasują do innych gier.
 
 ### Multiloader: menu gier
 
-Środowisko `multiloader` zamiast jednej gry wgrywa menu wszystkich ośmiu gier. Każda gra to plik programu i plik WAD na karcie SD, więc grę zmienia się bez komputera. Menu pokazuje tylko te gry, których pliki WAD są na karcie.
+Środowisko `multiloader` zamiast jednej gry wgrywa menu wszystkich dziewięciu gier. Każda gra to plik programu i plik WAD na karcie SD, więc grę zmienia się bez komputera. Menu pokazuje tylko te gry, których pliki WAD są na karcie.
 
-1. Skompiluj gry. Każda kompilacja zapisuje program w katalogu `sdcard` projektu, na przykład `sdcard/doom.bin`. Wszystkie gry naraz (pomiń te, których nie masz):
+1. Skompiluj gry. Każda kompilacja zapisuje program w katalogu `sdcard/HellBox/bin` projektu, na przykład `sdcard/HellBox/bin/doom.bin`. Wszystkie gry naraz (pomiń te, których nie masz):
 
    ```
-   pio run -e hexen -e heretic -e doom -e doom2 -e tnt -e plutonia -e freedoom1 -e freedoom2
+   pio run -e hexen -e heretic -e doom -e doom2 -e tnt -e plutonia -e freedoom1 -e freedoom2 -e hacx
    ```
-2. Skopiuj pliki `.bin` z katalogu `sdcard` do głównego katalogu karty SD, obok plików WAD. Nie zmieniaj ich nazw.
+2. Skopiuj cały katalog `sdcard/HellBox` do głównego katalogu karty SD i włóż pliki WAD do `HellBox/wad`. Nie zmieniaj nazw plików. Karta wygląda wtedy tak:
+
+   ```
+   HellBox/
+     bin/    doom.bin, hexen.bin, ...
+     wad/    doom.wad, hexen.wad, ...
+     save/   zapisy i ustawienia, tworzą je gry
+   ```
 3. Wgraj menu: `pio run -e multiloader -t upload -t monitor` albo wybierz `env:multiloader` w Visual Studio Code.
 
 Menu pokazuje jedną grę naraz. PRAWO albo DÓŁ to następna gra, LEWO albo GÓRA poprzednia, a STRZAŁ uruchamia grę. W konsoli portu szeregowego służą do tego strzałki i Enter.
@@ -361,9 +372,9 @@ Kolejne linie to: liczba klatek i wolna pamięć gry, obciążenie rdzenia 0 i 1
 | Problem | Co zrobić |
 |---|---|
 | `SD card: ...` w konsoli | sprawdź połączenia i format FAT32, zmniejsz `SD_SPI_KHZ` |
-| `File /sdcard/hexen.wad: ...` (albo `heretic.wad`, `doom.wad`, `doom2.wad` i tak dalej) | plik musi być w głównym katalogu karty i mieć dokładnie taką nazwę |
-| `brak plików` w menu programu multiloader | na karcie nie ma programu tej gry, na przykład `tnt.bin` |
-| Gry nie ma w menu programu multiloader | jej plik WAD musi być w głównym katalogu karty i mieć nazwę z `config.h` |
+| `File /sdcard/HellBox/wad/hexen.wad: ...` (albo `heretic.wad`, `doom.wad`, `doom2.wad` i tak dalej) | plik musi być w katalogu `HellBox/wad` na karcie (`MAIN_DIR` w `config.h`) i mieć dokładnie taką nazwę |
+| `brak plików` w menu programu multiloader | w `HellBox/bin` na karcie nie ma programu tej gry, na przykład `tnt.bin` |
+| Gry nie ma w menu programu multiloader | jej plik WAD musi być w katalogu `HellBox/wad` na karcie i mieć nazwę z `config.h` |
 | `Plik programu jest uszkodzony` | skompiluj grę ponownie i jeszcze raz skopiuj jej plik `.bin` na kartę |
 | `libhexen.a: No such file` albo podobny błąd po aktualizacji projektu | usuń katalog `.pio/build` i skompiluj ponownie |
 | Biały albo czarny ekran | sprawdź `BOARD`, `LCD_DRIVER`, połączenia ekranu i pin RESET |
@@ -388,3 +399,4 @@ Kolejne linie to: liczba klatek i wolna pamięć gry, obciążenie rdzenia 0 i 1
 - Czcionka menu programu multiloader (`src/font.h`) powstała z DejaVu Sans Bold. Tekst licencji: [licenses/DejaVu.txt](licenses/DejaVu.txt).
 - Gry Doom (1993) i Doom II (1994) stworzyło id Software. Grę TNT: Evilution (1996) stworzył TeamTNT, a The Plutonia Experiment (1996) Dario i Milo Casali; obie wydało id Software. Gry Heretic (1994) i Hexen: Beyond Heretic (1995) stworzyło Raven Software, a wydało id Software. Gry, ich dane i nazwy należą do ich właścicieli. Projekt nie jest powiązany z id Software, Raven Software ani właścicielami tych gier i nie jest przez nich wspierany.
 - [Freedoom](https://freedoom.github.io/) tworzą autorzy projektu Freedoom, jest dostępny na licencji BSD. Pokazane tu obrazy z Freedoom zawierają jego grafikę: Copyright © 2001-2024 Contributors to the Freedoom project. Tekst licencji: [licenses/Freedoom.txt](licenses/Freedoom.txt).
+- Hacx: Twitch 'n Kill (1997) stworzyło Banjo Software, a samodzielne [wydanie 1.2](https://www.doomworld.com/idgames/themes/hacx/hacx12) przygotowali Xaser i Blzut3. Według opisu wydania można je swobodnie rozpowszechniać, ale nie wolno na nim zarabiać. Projekt nie zawiera pliku `hacx.wad`.

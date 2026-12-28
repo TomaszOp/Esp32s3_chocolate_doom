@@ -44,7 +44,7 @@
 
 /// @brief Number of games known to the menu. \n
 /// Liczba gier znanych menu.
-#define NUM_GAMES       8
+#define NUM_GAMES       9
 
 /// @brief Top edge of the first text line under the picture. \n
 /// Górna krawędź pierwszej linii tekstu pod obrazem.
@@ -146,6 +146,7 @@ static const game_info_t games[NUM_GAMES] = {
     { "The Plutonia Experiment", PLUTONIA_BIN_PATH, PLUTONIA_WAD_PATH },
     { "Freedoom: Phase 1", FREEDOOM1_BIN_PATH, FREEDOOM1_WAD_PATH },
     { "Freedoom: Phase 2", FREEDOOM2_BIN_PATH, FREEDOOM2_WAD_PATH },
+    { "Hacx", HACX_BIN_PATH, HACX_WAD_PATH },
 };
 
 /// @brief Games found on the card. \n
@@ -569,7 +570,10 @@ static void menu_task(void *arg)
     find_games();
     if (num_items == 0) {
         memset(canvas, 0, SCREEN_WIDTH * SCREEN_HEIGHT * sizeof(*canvas));
-        draw_message(SCREEN_WIDTH / 2, (SCREEN_HEIGHT - TEXT_HEIGHT) / 2, "menuNoGames", COLOR_ERROR);
+        draw_message(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 - TEXT_HEIGHT - 2, "menuNoGames", COLOR_ERROR);
+        // Katalog, w ktorym menu szukalo plikow WAD.
+        text_draw(canvas, SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 2, MAIN_DIR "/wad",
+                  COLOR_TEXT);
         lcd_show_lines(canvas, 0, SCREEN_HEIGHT);
         // Po wymianie karty wystarczy nacisnac dowolny przycisk.
         wait_for_button(0);

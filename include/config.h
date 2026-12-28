@@ -35,7 +35,7 @@
 /// the multiloader again. \n
 /// Model płytki: ESP32S3N16R8 albo ESP32S3_TOUCH_LCD_1_54. Po zmianie skompiluj od nowa wszystkie
 /// gry i multiloader.
-#define BOARD                       ESP32S3_TOUCH_LCD_1_54
+#define BOARD                       ESP32S3N16R8
 
 // ---------- Display (SPI2) / Ekran (SPI2) ----------
 
@@ -337,103 +337,135 @@
 /// Katalog, pod którym program widzi kartę.
 #define SD_MOUNT_POINT      "/sdcard"
 
+/// @brief Directory on the card with all files of the program: programs in bin, WAD files in wad,
+/// saved games and settings in save. 1-32 characters: letters a-z and A-Z, digits, _ and -. After a
+/// change build all games and the multiloader again and rename the directory on the card. \n
+/// Katalog na karcie ze wszystkimi plikami programu: programy w bin, pliki WAD w wad, zapisy gry
+/// i ustawienia w save. 1-32 znaki: litery a-z i A-Z, cyfry, _ i -. Po zmianie skompiluj od nowa
+/// wszystkie gry i multiloader i zmień nazwę katalogu na karcie.
+#define MAIN_DIR            "HellBox"
+
+/// @brief Directory with the game programs, used only by the multiloader. \n
+/// Katalog z programami gier, używany tylko przez multiloader.
+#define SD_BIN_DIR          SD_MOUNT_POINT "/" MAIN_DIR "/bin"
+
+/// @brief Directory with the WAD files. \n
+/// Katalog z plikami WAD.
+#define SD_WAD_DIR          SD_MOUNT_POINT "/" MAIN_DIR "/wad"
+
+/// @brief Directory with the saved games and settings, a separate one inside for each game. \n
+/// Katalog z zapisami gry i ustawieniami, w nim osobny dla każdej gry.
+#define SD_SAVE_DIR         SD_MOUNT_POINT "/" MAIN_DIR "/save"
+
 /// @brief Hexen data file on the card. \n
 /// Plik z danymi Hexena na karcie.
-#define HEXEN_WAD_PATH      SD_MOUNT_POINT "/hexen.wad"
+#define HEXEN_WAD_PATH      SD_WAD_DIR "/hexen.wad"
 
 /// @brief Directory for the saved games and settings of Hexen. \n
 /// Katalog na zapisy gry i ustawienia Hexena.
-#define HEXEN_SAVE_DIR      SD_MOUNT_POINT "/hexen"
+#define HEXEN_SAVE_DIR      SD_SAVE_DIR "/hexen"
 
 /// @brief Hexen program on the card, used only by the multiloader. \n
 /// Program Hexena na karcie, używany tylko przez multiloader.
-#define HEXEN_BIN_PATH      SD_MOUNT_POINT "/hexen.bin"
+#define HEXEN_BIN_PATH      SD_BIN_DIR "/hexen.bin"
 
 /// @brief Heretic data file on the card. \n
 /// Plik z danymi Heretica na karcie.
-#define HERETIC_WAD_PATH    SD_MOUNT_POINT "/heretic.wad"
+#define HERETIC_WAD_PATH    SD_WAD_DIR "/heretic.wad"
 
 /// @brief Directory for the saved games and settings of Heretic. \n
 /// Katalog na zapisy gry i ustawienia Heretica.
-#define HERETIC_SAVE_DIR    SD_MOUNT_POINT "/heretic"
+#define HERETIC_SAVE_DIR    SD_SAVE_DIR "/heretic"
 
 /// @brief Heretic program on the card, used only by the multiloader. \n
 /// Program Heretica na karcie, używany tylko przez multiloader.
-#define HERETIC_BIN_PATH    SD_MOUNT_POINT "/heretic.bin"
+#define HERETIC_BIN_PATH    SD_BIN_DIR "/heretic.bin"
 
 /// @brief Doom data file on the card. Keep the original file name, because the game recognizes its
 /// version by it. \n
 /// Plik z danymi Dooma na karcie. Zostaw oryginalną nazwę pliku, bo gra rozpoznaje po niej swoją
 /// wersję.
-#define DOOM_WAD_PATH       SD_MOUNT_POINT "/doom.wad"
+#define DOOM_WAD_PATH       SD_WAD_DIR "/doom.wad"
 
 /// @brief Directory for the saved games and settings of Doom. \n
 /// Katalog na zapisy gry i ustawienia Dooma.
-#define DOOM_SAVE_DIR       SD_MOUNT_POINT "/doom"
+#define DOOM_SAVE_DIR       SD_SAVE_DIR "/doom"
 
 /// @brief Doom program on the card, used only by the multiloader. \n
 /// Program Dooma na karcie, używany tylko przez multiloader.
-#define DOOM_BIN_PATH       SD_MOUNT_POINT "/doom.bin"
+#define DOOM_BIN_PATH       SD_BIN_DIR "/doom.bin"
 
 /// @brief Doom II data file on the card. Keep the original file name here too. \n
 /// Plik z danymi Dooma II na karcie. Tu też zostaw oryginalną nazwę pliku.
-#define DOOM2_WAD_PATH      SD_MOUNT_POINT "/doom2.wad"
+#define DOOM2_WAD_PATH      SD_WAD_DIR "/doom2.wad"
 
 /// @brief Directory for the saved games and settings of Doom II. \n
 /// Katalog na zapisy gry i ustawienia Dooma II.
-#define DOOM2_SAVE_DIR      SD_MOUNT_POINT "/doom2"
+#define DOOM2_SAVE_DIR      SD_SAVE_DIR "/doom2"
 
 /// @brief Doom II program on the card, used only by the multiloader. \n
 /// Program Dooma II na karcie, używany tylko przez multiloader.
-#define DOOM2_BIN_PATH      SD_MOUNT_POINT "/doom2.bin"
+#define DOOM2_BIN_PATH      SD_BIN_DIR "/doom2.bin"
 
 /// @brief TNT: Evilution data file on the card. Keep the original file name here too. \n
 /// Plik z danymi gry TNT: Evilution na karcie. Tu też zostaw oryginalną nazwę pliku.
-#define TNT_WAD_PATH        SD_MOUNT_POINT "/tnt.wad"
+#define TNT_WAD_PATH        SD_WAD_DIR "/tnt.wad"
 
 /// @brief Directory for the saved games and settings of TNT: Evilution. \n
 /// Katalog na zapisy gry i ustawienia TNT: Evilution.
-#define TNT_SAVE_DIR        SD_MOUNT_POINT "/tnt"
+#define TNT_SAVE_DIR        SD_SAVE_DIR "/tnt"
 
 /// @brief TNT: Evilution program on the card, used only by the multiloader. \n
 /// Program gry TNT: Evilution na karcie, używany tylko przez multiloader.
-#define TNT_BIN_PATH        SD_MOUNT_POINT "/tnt.bin"
+#define TNT_BIN_PATH        SD_BIN_DIR "/tnt.bin"
 
 /// @brief The Plutonia Experiment data file on the card. Keep the original file name here too. \n
 /// Plik z danymi gry The Plutonia Experiment na karcie. Tu też zostaw oryginalną nazwę pliku.
-#define PLUTONIA_WAD_PATH   SD_MOUNT_POINT "/plutonia.wad"
+#define PLUTONIA_WAD_PATH   SD_WAD_DIR "/plutonia.wad"
 
 /// @brief Directory for the saved games and settings of The Plutonia Experiment. \n
 /// Katalog na zapisy gry i ustawienia The Plutonia Experiment.
-#define PLUTONIA_SAVE_DIR   SD_MOUNT_POINT "/plutonia"
+#define PLUTONIA_SAVE_DIR   SD_SAVE_DIR "/plutonia"
 
 /// @brief The Plutonia Experiment program on the card, used only by the multiloader. \n
 /// Program gry The Plutonia Experiment na karcie, używany tylko przez multiloader.
-#define PLUTONIA_BIN_PATH   SD_MOUNT_POINT "/plutonia.bin"
+#define PLUTONIA_BIN_PATH   SD_BIN_DIR "/plutonia.bin"
 
 /// @brief Freedoom: Phase 1 data file on the card. Keep the original file name here too. \n
 /// Plik z danymi gry Freedoom: Phase 1 na karcie. Tu też zostaw oryginalną nazwę pliku.
-#define FREEDOOM1_WAD_PATH  SD_MOUNT_POINT "/freedoom1.wad"
+#define FREEDOOM1_WAD_PATH  SD_WAD_DIR "/freedoom1.wad"
 
 /// @brief Directory for the saved games and settings of Freedoom: Phase 1. \n
 /// Katalog na zapisy gry i ustawienia Freedoom: Phase 1.
-#define FREEDOOM1_SAVE_DIR  SD_MOUNT_POINT "/freedoom1"
+#define FREEDOOM1_SAVE_DIR  SD_SAVE_DIR "/freedoom1"
 
 /// @brief Freedoom: Phase 1 program on the card, used only by the multiloader. \n
 /// Program gry Freedoom: Phase 1 na karcie, używany tylko przez multiloader.
-#define FREEDOOM1_BIN_PATH  SD_MOUNT_POINT "/freedoom1.bin"
+#define FREEDOOM1_BIN_PATH  SD_BIN_DIR "/freedoom1.bin"
 
 /// @brief Freedoom: Phase 2 data file on the card. Keep the original file name here too. \n
 /// Plik z danymi gry Freedoom: Phase 2 na karcie. Tu też zostaw oryginalną nazwę pliku.
-#define FREEDOOM2_WAD_PATH  SD_MOUNT_POINT "/freedoom2.wad"
+#define FREEDOOM2_WAD_PATH  SD_WAD_DIR "/freedoom2.wad"
 
 /// @brief Directory for the saved games and settings of Freedoom: Phase 2. \n
 /// Katalog na zapisy gry i ustawienia Freedoom: Phase 2.
-#define FREEDOOM2_SAVE_DIR  SD_MOUNT_POINT "/freedoom2"
+#define FREEDOOM2_SAVE_DIR  SD_SAVE_DIR "/freedoom2"
 
 /// @brief Freedoom: Phase 2 program on the card, used only by the multiloader. \n
 /// Program gry Freedoom: Phase 2 na karcie, używany tylko przez multiloader.
-#define FREEDOOM2_BIN_PATH  SD_MOUNT_POINT "/freedoom2.bin"
+#define FREEDOOM2_BIN_PATH  SD_BIN_DIR "/freedoom2.bin"
+
+/// @brief Hacx data file on the card, version 1.2. Keep the original file name here too. \n
+/// Plik z danymi gry Hacx na karcie, wersja 1.2. Tu też zostaw oryginalną nazwę pliku.
+#define HACX_WAD_PATH       SD_WAD_DIR "/hacx.wad"
+
+/// @brief Directory for the saved games and settings of Hacx. \n
+/// Katalog na zapisy gry i ustawienia Hacx.
+#define HACX_SAVE_DIR       SD_SAVE_DIR "/hacx"
+
+/// @brief Hacx program on the card, used only by the multiloader. \n
+/// Program gry Hacx na karcie, używany tylko przez multiloader.
+#define HACX_BIN_PATH       SD_BIN_DIR "/hacx.bin"
 
 // ---------- Sound (I2S) / Dźwięk (I2S) ----------
 

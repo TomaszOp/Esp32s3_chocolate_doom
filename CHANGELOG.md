@@ -4,6 +4,22 @@
 
 The program version is in [`include/version.h`](include/version.h). The web page shows it at the bottom.
 
+## 1.2.0
+
+Added:
+
+- **Hacx, the ninth game.** A new `hacx` environment and an entry in the multiloader menu. It needs `hacx.wad` from the free [release 1.2](https://www.doomworld.com/idgames/themes/hacx/hacx12), in the `HellBox/wad` directory. For the game to appear in the menu, build and upload the multiloader again. The other games work without building them again.
+
+## 1.1.0
+
+**The layout of the SD card has changed.** Build all games and the multiloader again and move the WAD files to `HellBox/wad`. The program does not look in the old places. To keep old saved games, move their directories, for example `doom`, to `HellBox/save`.
+
+Added:
+
+- **One directory for all files on the card.** `MAIN_DIR` in `config.h` sets its name, `HellBox` by default. Programs are in `bin`, WAD files in `wad`, saved games and settings in `save`.
+- **Card directory ready to copy.** The build saves the programs in `sdcard/HellBox/bin` and creates `sdcard/readme.txt` with a description. A wrong `MAIN_DIR` stops the build with an explanation.
+- **The multiloader shows the directory it searched** when it finds no WAD files.
+
 ## 1.0.2
 
 Added:
