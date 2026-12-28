@@ -85,6 +85,7 @@ Pozostałe moduły, czyli ekran, dźwięk, karta SD i Wi-Fi, są takie same we w
 - **Kopiowanie.** `slot.c` porównuje sumę kontrolną z końca pliku z programem w `ota_0` i kopiuje plik tylko wtedy, gdy są różne. Po skopiowaniu suma jest też sprawdzana.
 - **Powrót do menu.** Program startowy (bootloader) jest zbudowany z `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE`. Uruchamia wybraną grę raz i czeka, aż ta potwierdzi, że działa. Gry nigdy tego nie robią, więc po każdym restarcie wraca program z `factory`, czyli menu. Nie wymaga to kodu w grach, dlatego działa też wtedy, gdy gra się zawiesi.
 - **Ostatnia gra.** Przed uruchomieniem gry menu zapisuje jej nazwę w NVS (grupa `menu`, klucz `last`), a przy następnym starcie ją zaznacza.
+- **Karta z kodem QR.** Gdy `MULTILOADER_QR_CARD` ma wartość `true` i działa strona WWW, menu zaczyna od `qrcard.c`. Karta co pół sekundy sprawdza stan sieci i rysuje się od nowa po jego zmianie. Rysuje w pikselach ekranu (`lcd_show_screen()`), bez skalowania, żeby wszystkie moduły kodu były równe. Kod tworzy `qr.c`: zawsze wersja 2-M, w której mieści się każdy adres IPv4.
 - **Obrazy.** Menu czyta obrazy tytułowe z plików WAD (`title.c`), więc w programie nie ma grafiki z gier.
 - **Strona WWW.** Strona co sekundę pyta o nazwę działającego programu (pusta wiadomość na `/ws`) i układa dla niego przyciski.
 - **Ustawienia.** `sdkconfig.multi.defaults` dodaje do `sdkconfig.defaults` podział flash i opcję programu startowego.
@@ -96,7 +97,7 @@ Pozostałe moduły, czyli ekran, dźwięk, karta SD i Wi-Fi, są takie same we w
 | Moduł | Pliki | Za co odpowiada |
 |---|---|---|
 | Uruchamianie | `main.c`, `title.c` | Uruchamia sprzęt we właściwej kolejności, pokazuje obraz tytułowy i postęp, uruchamia grę. |
-| Menu gier | `menu.c`, `slot.c`, `text.c` | Multiloader: wybór gry, kopiowanie jej programu do flash i uruchamianie. |
+| Menu gier | `menu.c`, `qrcard.c`, `qr.c`, `slot.c`, `text.c` | Multiloader: kod QR z adresem pada, wybór gry, kopiowanie jej programu do flash i uruchamianie. |
 | Połączenie z silnikiem | `port.c`, `game_port.h` | Łączy silnik z pozostałymi modułami. |
 | Ekran | `lcd.c`, `i_video_esp.c` | Klatki, paleta, wysyłanie obrazu do ekranu. |
 | Dźwięk i muzyka | `audio.c`, `i_sound_esp.c`, `i_music_esp.c`, `opl_esp.c`, `dbopl` | Miksowanie efektów, emulacja OPL2, wyjście do MAX98357 albo ES8311. |
@@ -180,6 +181,8 @@ W wewnętrznym RAM-ie są: bufor obrazu, bufory DMA, stosy zadań i zmienne uży
 | `memlog.c`, `memlog.h` | Statystyki wolnej pamięci dla trzech jej rodzajów. |
 | `menu.c` | Multiloader: menu, które uruchamia gry z karty SD. |
 | `port.c` | Funkcje port, których silnik używa do rozmowy ze sprzętem. Ich opisy są w game_port.h. |
+| `qr.c`, `qr.h` | Generator kodów QR dla krótkich tekstów. |
+| `qrcard.c`, `qrcard.h` | Karta startowa programu multiloader: kod QR z adresem strony z padem. |
 | `sdcard.c`, `sdcard.h` | Montowanie karty SD na magistrali SPI3. |
 | `slot.c`, `slot.h` | Kopiowanie programu gry z karty do flash i jego uruchamianie. |
 | `text.c`, `text.h` | Rysowanie napisów czcionką z font.h. |

@@ -16,8 +16,12 @@
  * @brief Draws a centered line of text on a black background. \n
  *        Rysuje wyśrodkowaną linię tekstu na czarnym tle.
  *
- * @param[out] canvas  Picture for lcd_show_lines(). \n
- *                     Obraz dla lcd_show_lines().
+ * @param[out] canvas  Picture for lcd_show_lines() or lcd_show_screen(). \n
+ *                     Obraz dla lcd_show_lines() albo lcd_show_screen().
+ * @param[in] width    Picture width in pixels. \n
+ *                     Szerokość obrazu w pikselach.
+ * @param[in] height   Picture height in pixels. \n
+ *                     Wysokość obrazu w pikselach.
  * @param[in] center_x Middle of the text in pixels. \n
  *                     Środek napisu w pikselach.
  * @param[in] y        Top edge of the text in pixels. \n
@@ -27,4 +31,4 @@
  * @param[in] rgb      Color, 0xRRGGBB. \n
  *                     Kolor, 0xRRGGBB.
  */
-void text_draw(uint16_t *canvas, int center_x, int y, const char *text, uint32_t rgb);
+void text_draw(uint16_t *canvas, int width, int height, int center_x, int y, const char *text, uint32_t rgb);

@@ -81,6 +81,7 @@ The `multiloader` environment builds a menu (`menu.c`) instead of a game. It use
 - **Copying.** `slot.c` compares the checksum at the end of the file with the program in `ota_0` and copies the file only when they differ. The checksum is also verified after copying.
 - **Return to the menu.** The bootloader is built with `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE`. It starts the selected game once and waits for the game to confirm that it works. The games never do that, so after every restart the bootloader returns to `factory`, the menu. No code in the games is needed, so it also works when a game hangs.
 - **Last game.** Before running a game the menu saves its name in NVS (group `menu`, key `last`) and selects it at the next start.
+- **Card with the QR code.** When `MULTILOADER_QR_CARD` is `true` and the web page is running, the menu starts with `qrcard.c`. The card checks the network every half a second and is drawn again when it changes. It is drawn in the pixels of the display (`lcd_show_screen()`), without scaling, so that all modules of the code are equal. The code is made by `qr.c`: always version 2-M, which fits every IPv4 address.
 - **Pictures.** The menu reads the title pictures from the WAD files (`title.c`), so no game graphics are built into the program.
 - **Web page.** The page asks for the name of the running program every second (an empty message on `/ws`) and arranges the buttons for it.
 - **Settings.** `sdkconfig.multi.defaults` adds the partition table and the bootloader option to `sdkconfig.defaults`.
@@ -90,7 +91,7 @@ The `multiloader` environment builds a menu (`menu.c`) instead of a game. It use
 | Module | Files | Responsibility |
 |---|---|---|
 | Startup | `main.c`, `title.c` | Starts the hardware in the right order, shows the title picture and progress, runs the game. |
-| Game menu | `menu.c`, `slot.c`, `text.c` | The multiloader: selecting a game, copying its program to flash and running it. |
+| Game menu | `menu.c`, `qrcard.c`, `qr.c`, `slot.c`, `text.c` | The multiloader: QR code with the pad address, selecting a game, copying its program to flash and running it. |
 | Engine interface | `port.c`, `game_port.h` | Connects the engine with the other modules. |
 | Display | `lcd.c`, `i_video_esp.c` | Frames, palette, sending the picture to the display. |
 | Sound and music | `audio.c`, `i_sound_esp.c`, `i_music_esp.c`, `opl_esp.c`, `dbopl` | Mixing effects, OPL2 emulation, output to the MAX98357 or ES8311. |
@@ -172,6 +173,8 @@ Internal RAM holds the frame buffer, DMA buffers, task stacks and the variables 
 | `memlog.c`, `memlog.h` | Free memory statistics of the three kinds of memory. |
 | `menu.c` | Multiloader: menu that runs the games from the SD card. |
 | `port.c` | The port functions that the engine uses to talk to the hardware. They are described in game_port.h. |
+| `qr.c`, `qr.h` | QR code generator for short texts. |
+| `qrcard.c`, `qrcard.h` | Start card of the multiloader: QR code with the address of the web pad. |
 | `sdcard.c`, `sdcard.h` | Mounting of the SD card on the SPI3 bus. |
 | `slot.c`, `slot.h` | Copying the program of a game from the card to flash and running it. |
 | `text.c`, `text.h` | Drawing of text with the font from font.h. |

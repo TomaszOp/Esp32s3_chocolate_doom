@@ -81,6 +81,7 @@ R"JSON({
 "menuNoFiles":"files missing",
 "menuCopying":"Copying the program from the card",
 "menuStarting":"Starting...",
+"menuConnecting":"Connecting to Wi-Fi...",
 "menuNoCard":"No SD card found. Check the card.",
 "menuNoGames":"No game WAD files on the card",
 "menuBadFile":"The program file is damaged",

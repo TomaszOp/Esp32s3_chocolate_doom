@@ -10,6 +10,12 @@
  * Menu pokazuje obraz tytułowy jednej gry naraz, tylko z tych, których pliki WAD są na karcie. PRAWO i
  * DÓŁ to następna gra, a LEWO i GÓRA poprzednia. STRZAŁ kopiuje program gry do flash (slot.c) i uruchamia
  * z nim urządzenie ponownie.
+ *
+ * With MULTILOADER_QR_CARD the first card is a QR code with the address of the web pad (qrcard.c). It is
+ * between the last and the first game.
+ *
+ * Z MULTILOADER_QR_CARD pierwszą kartą jest kod QR z adresem strony z padem (qrcard.c). Jest ona między
+ * ostatnią a pierwszą grą.
  */
 
 #include <stdbool.h>
@@ -27,6 +33,7 @@
 #include "language.h"
 #include "lcd.h"
 #include "nvs_flash.h"
+#include "qrcard.h"
 #include "sdcard.h"
 #include "slot.h"
 #include "text.h"
@@ -70,6 +77,18 @@
 /// @brief Buttons used by the menu. \n
 /// Przyciski używane przez menu.
 #define MASK(button)    (1u << PORT_BTN_##button)
+
+/// @brief Buttons that go to the next card. \n
+/// Przyciski, które przechodzą do następnej karty.
+#define MASK_NEXT       (MASK(RIGHT) | MASK(DOWN))
+
+/// @brief Buttons that go to the previous card. \n
+/// Przyciski, które przechodzą do poprzedniej karty.
+#define MASK_PREVIOUS   (MASK(LEFT) | MASK(UP))
+
+/// @brief How often the card with the QR code checks the network, in milliseconds. \n
+/// Co ile milisekund karta z kodem QR sprawdza sieć.
+#define NETWORK_CHECK_MS 500
 
 /// @brief Group of settings in NVS with the game run last. \n
 /// Grupa ustawień w NVS z ostatnio uruchomioną grą.
@@ -145,6 +164,14 @@ static uint16_t *canvas;
 /// Położenie wybranej gry w items.
 static int selected;
 
+/// @brief true = selected is the game run last and has not been shown yet. \n
+/// true = selected to ostatnio uruchomiona gra, jeszcze nie pokazana.
+static bool last_game_found;
+
+/// @brief true = the card with the QR code is in use. \n
+/// true = karta z kodem QR jest używana.
+static bool qr_card;
+
 /**
  * @brief Fills a rectangle with one color. \n
  *        Wypełnia prostokąt jednym kolorem.
@@ -214,7 +241,7 @@ static void draw_message(int center_x, int y, const char *key, uint32_t rgb)
     char text[80];
 
     language_text(key, text, sizeof(text));
-    text_draw(canvas, center_x, y, text, rgb);
+    text_draw(canvas, SCREEN_WIDTH, SCREEN_HEIGHT, center_x, y, text, rgb);
 }
 
 /**
@@ -242,15 +269,15 @@ static void show_menu(void)
     const item_t *item = &items[selected];
 
     draw_title(item->has_program ? 100 : DIMMED);
-    text_draw(canvas, SCREEN_WIDTH / 2, LINE1_Y, item->info->name, COLOR_SELECTED);
+    text_draw(canvas, SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_WIDTH / 2, LINE1_Y, item->info->name, COLOR_SELECTED);
     if (item->has_program) {
         char number[16];
         snprintf(number, sizeof(number), "%d / %d", selected + 1, num_items);
-        text_draw(canvas, SCREEN_WIDTH / 2, LINE2_Y, number, COLOR_TEXT);
+        text_draw(canvas, SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_WIDTH / 2, LINE2_Y, number, COLOR_TEXT);
     } else {
         draw_message(SCREEN_WIDTH / 2, LINE2_Y, "menuNoFiles", COLOR_ERROR);
     }
-    if (num_items > 1) {
+    if (num_items > 1 || qr_card) {
         draw_arrow(12, 1);
         draw_arrow(SCREEN_WIDTH - 13, -1);
     }
@@ -269,7 +296,7 @@ static void show_menu(void)
 static void show_game(const char *key, uint32_t rgb)
 {
     draw_title(100);
-    text_draw(canvas, SCREEN_WIDTH / 2, LINE1_Y, items[selected].info->name, COLOR_SELECTED);
+    text_draw(canvas, SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_WIDTH / 2, LINE1_Y, items[selected].info->name, COLOR_SELECTED);
     draw_message(SCREEN_WIDTH / 2, LINE2_Y, key, rgb);
     lcd_show_lines(canvas, 0, SCREEN_HEIGHT);
 }
@@ -379,6 +406,7 @@ static void find_games(void)
                  item->has_program ? "found" : "missing");
         if (strcmp(info->name, last) == 0) {
             selected = num_items;
+            last_game_found = true;
         }
         num_items++;
     }
@@ -419,12 +447,15 @@ static uint32_t read_terminal(void)
  * @brief Waits for a button and returns the buttons that have just been pressed. \n
  *        Czeka na przycisk i zwraca przyciski, które zostały właśnie wciśnięte.
  *
- * @return Button mask, never 0. \n
- *         Maska przycisków, nigdy 0.
+ * @param[in] timeout_ms Longest waiting time in milliseconds, 0 = no limit. \n
+ *                       Najdłuższy czas czekania w milisekundach, 0 = bez limitu.
+ * @return               Button mask, 0 only when the time is up. \n
+ *                       Maska przycisków, 0 tylko po upływie czasu.
  */
-static uint32_t wait_for_button(void)
+static uint32_t wait_for_button(uint32_t timeout_ms)
 {
     static uint32_t held = UINT32_MAX;      // przycisk trzymany od startu sie nie liczy
+    const TickType_t start = xTaskGetTickCount();
 
     while (true) {
         uint32_t now = port_buttons();
@@ -432,6 +463,9 @@ static uint32_t wait_for_button(void)
         held = now;
         if (pressed) {
             return pressed;
+        }
+        if (timeout_ms && xTaskGetTickCount() - start >= pdMS_TO_TICKS(timeout_ms)) {
+            return 0;
         }
         vTaskDelay(pdMS_TO_TICKS(10));
     }
@@ -455,7 +489,27 @@ static void run_game(void)
     }
     ESP_LOGE(TAG, "%s: %s", game->bin_path, esp_err_to_name(err));
     show_game(err == ESP_ERR_INVALID_RESPONSE ? "menuBadFile" : "menuFailed", COLOR_ERROR);
-    wait_for_button();
+    wait_for_button(0);
+}
+
+/**
+ * @brief Shows the card with the QR code until the user goes to a game, and selects that game. \n
+ *        Pokazuje kartę z kodem QR, aż użytkownik przejdzie do gry, i zaznacza tę grę.
+ */
+static void show_qr_card(void)
+{
+    uint32_t pressed;
+
+    qrcard_show(true);
+    while (!((pressed = wait_for_button(NETWORK_CHECK_MS)) & (MASK_NEXT | MASK_PREVIOUS))) {
+        qrcard_show(false);
+    }
+    qrcard_hide();
+    // Za pierwszym razem menu wraca do ostatniej gry, tak jak bez karty z kodem QR.
+    if (!last_game_found) {
+        selected = pressed & MASK_NEXT ? 0 : num_items - 1;
+    }
+    last_game_found = false;
 }
 
 /**
@@ -502,6 +556,8 @@ static void menu_task(void *arg)
             ESP_LOGW(TAG, "Wi-Fi disabled: %s", esp_err_to_name(err));
         } else if ((err = webpad_init()) != ESP_OK) {
             ESP_LOGW(TAG, "Web pad disabled: %s", esp_err_to_name(err));
+        } else if (MULTILOADER_QR_CARD) {
+            qr_card = qrcard_init() == ESP_OK;
         }
     }
     while ((err = sdcard_mount()) != ESP_OK) {
@@ -516,20 +572,31 @@ static void menu_task(void *arg)
         draw_message(SCREEN_WIDTH / 2, (SCREEN_HEIGHT - TEXT_HEIGHT) / 2, "menuNoGames", COLOR_ERROR);
         lcd_show_lines(canvas, 0, SCREEN_HEIGHT);
         // Po wymianie karty wystarczy nacisnac dowolny przycisk.
-        wait_for_button();
+        wait_for_button(0);
         esp_restart();
     }
 
+    if (qr_card) {
+        show_qr_card();
+    }
     while (true) {
         show_menu();
-        uint32_t pressed = wait_for_button();
+        uint32_t pressed = wait_for_button(0);
         if (pressed & MASK(FIRE)) {
             if (items[selected].has_program) {
                 run_game();
             }
-        } else if (pressed & (MASK(RIGHT) | MASK(DOWN))) {
+        } else if (pressed & MASK_NEXT) {
+            if (qr_card && selected == num_items - 1) {
+                show_qr_card();
+                continue;
+            }
             selected = (selected + 1) % num_items;
-        } else if (pressed & (MASK(LEFT) | MASK(UP))) {
+        } else if (pressed & MASK_PREVIOUS) {
+            if (qr_card && selected == 0) {
+                show_qr_card();
+                continue;
+            }
             selected = (selected + num_items - 1) % num_items;
         }
     }

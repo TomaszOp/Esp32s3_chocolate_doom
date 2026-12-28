@@ -81,6 +81,7 @@ R"JSON({
 "menuNoFiles":"нет файлов",
 "menuCopying":"Копирование программы с карты",
 "menuStarting":"Запуск...",
+"menuConnecting":"Подключение к Wi-Fi...",
 "menuNoCard":"SD-карта не найдена. Проверьте её.",
 "menuNoGames":"На карте нет файлов WAD с играми",
 "menuBadFile":"Файл программы повреждён",

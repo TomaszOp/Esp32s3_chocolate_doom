@@ -4,6 +4,12 @@
 
 Wersja programu jest w pliku [`include/version.h`](include/version.h). Strona WWW pokazuje ją na dole.
 
+## 1.0.2
+
+Dodane:
+
+- **Kod QR z adresem pada w programie multiloader.** Pierwszą kartą po włączeniu jest kod QR z adresem strony z padem, a przyciski lewo i prawo przechodzą z niej do gier. Rozmiar kodu dopasowuje się do ekranu wybranego w `config.h`. Kartę wyłącza `MULTILOADER_QR_CARD` ustawione na `false`: multiloader działa wtedy tak jak w wersji 1.0.1.
+
 ## 1.0.1
 
 Obsługa płytki **Waveshare ESP32-S3-Touch-LCD-1.54**. Ma ona wbudowany ekran, czytnik kart microSD, dźwięk i przyciski, więc nie wymaga podłączania modułów. Jak jej używać: [README](README.pl.md#waveshare-esp32-s3-touch-lcd-154).

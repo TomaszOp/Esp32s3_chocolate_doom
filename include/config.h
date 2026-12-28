@@ -35,7 +35,7 @@
 /// the multiloader again. \n
 /// Model płytki: ESP32S3N16R8 albo ESP32S3_TOUCH_LCD_1_54. Po zmianie skompiluj od nowa wszystkie
 /// gry i multiloader.
-#define BOARD                       ESP32S3N16R8
+#define BOARD                       ESP32S3_TOUCH_LCD_1_54
 
 // ---------- Display (SPI2) / Ekran (SPI2) ----------
 
@@ -282,6 +282,20 @@
  * Suwak czułości obrotu na stronie działa w obu przypadkach.
  */
 #define WEB_PAD_ANALOG      true
+
+/**
+ * @brief true = the multiloader starts with a card with a QR code of the web pad address, the game cards
+ *        are next to it (left/right); false = it starts with the games. \n
+ *        true = multiloader zaczyna od karty z kodem QR adresu strony z padem, a karty z grami są obok
+ *        (lewo/prawo); false = zaczyna od gier.
+ *
+ * The phone must be in the network whose name is above the code. The size of the code follows the display
+ * settings. The card needs WIFI_ENABLED true. Only the multiloader uses this setting.
+ *
+ * Telefon musi być w sieci, której nazwa jest nad kodem. Rozmiar kodu wynika z ustawień ekranu. Karta
+ * wymaga WIFI_ENABLED true. Tego ustawienia używa tylko multiloader.
+ */
+#define MULTILOADER_QR_CARD true
 
 // ---------- Diagnostics / Diagnostyka ----------
 

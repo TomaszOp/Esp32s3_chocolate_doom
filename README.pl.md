@@ -198,6 +198,7 @@ Wszystkie ustawienia są w pliku [`include/config.h`](include/config.h). Po zmia
 | `WIFI_ENABLED`, `WIFI_SSID`, `WIFI_PASSWORD` | Wi-Fi i Twoja sieć domowa |
 | `WEB_LANGUAGE` | język strony WWW i menu programu multiloader: `PL` (polski), `EN` (angielski), `ES` (hiszpański), `CS` (czeski), `FR` (francuski), `DE` (niemiecki) albo `RU` (rosyjski). Konsola zawsze pisze po angielsku |
 | `WEB_PAD_ANALOG` | `true` = analogowa gałka na stronie: lekkie wychylenie obraca powoli, pełne szybko; `false` = każde wychylenie obraca tak samo szybko. Suwak czułości obrotu działa w obu przypadkach. |
+| `MULTILOADER_QR_CARD` | `true` = multiloader zaczyna od [karty z kodem QR](#multiloader-menu-gier) adresu pada; `false` = zaczyna od gier. Wymaga `WIFI_ENABLED` `true`. |
 | `BUTTONS_ENABLED` | fizyczne przyciski |
 | `SOUND_DRIVER` | układ dźwięku: `SOUND_MAX98357` albo `SOUND_ES8311`, ustawiany razem z płytką |
 | `SOUND_VOLUME`, `MUSIC_ENABLED` | ogólna głośność i muzyka |
@@ -255,8 +256,10 @@ Każda gra to osobne środowisko PlatformIO: `hexen`, `heretic`, `doom`, `doom2`
 
 Menu pokazuje jedną grę naraz. PRAWO albo DÓŁ to następna gra, LEWO albo GÓRA poprzednia, a STRZAŁ uruchamia grę. W konsoli portu szeregowego służą do tego strzałki i Enter.
 
+Pierwszą kartą po włączeniu jest kod QR z adresem strony z padem. Zeskanuj go telefonem połączonym z siecią, której nazwa jest nad kodem. Przyciski lewo i prawo przechodzą do gier, a karta z kodem jest między ostatnią a pierwszą grą. Gdy urządzenie łączy się z siecią domową, zamiast kodu jest komunikat. Kod ma największy rozmiar, jaki mieści się na ekranie wybranym w `config.h`. Kartę wyłącza `MULTILOADER_QR_CARD` ustawione na `false`.
+
 - Menu pojawia się zawsze po włączeniu zasilania, po RESET i po wybraniu **Quit Game** w menu gry. Gdy gra się zawiesi, naciśnij RESET.
-- Po włączeniu zaznaczona jest ostatnio uruchomiona gra, więc aby zagrać w nią znowu, wystarczy STRZAŁ.
+- Po włączeniu zaznaczona jest ostatnio uruchomiona gra, więc aby zagrać w nią znowu, wystarczy STRZAŁ. Gdy włączona jest karta z kodem QR, najpierw naciśnij lewo albo prawo: pierwsze naciśnięcie po włączeniu pokazuje tę grę.
 - Po zmianie gry najpierw kopiuje się do flash jej program, a potem gra kopiuje swoje dane. Ponowne uruchomienie tej samej gry niczego nie kopiuje.
 - Po zmianie kodu albo `config.h` skompiluj gry ponownie i skopiuj nowe pliki `.bin` na kartę. Ustawienia Wi-Fi zapisane na stronie WWW są wspólne dla menu i gier.
 - Wgranie pojedynczej gry przez USB zastępuje multiloader i odwrotnie. Zapisy gier zostają na karcie.

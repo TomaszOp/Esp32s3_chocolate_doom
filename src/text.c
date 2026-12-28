@@ -62,20 +62,20 @@ static const glyph_t *find_glyph(uint32_t code)
     return unknown;
 }
 
-void text_draw(uint16_t *canvas, int center_x, int y, const char *text, uint32_t rgb)
+void text_draw(uint16_t *canvas, int width, int height, int center_x, int y, const char *text, uint32_t rgb)
 {
     uint16_t shades[16];
-    int width = 0;
+    int text_width = 0;
     uint32_t code;
 
     for (int i = 0; i < 16; i++) {
         shades[i] = lcd_color((rgb >> 16 & 0xFF) * i / 15, (rgb >> 8 & 0xFF) * i / 15, (rgb & 0xFF) * i / 15);
     }
     for (const char *p = text; (code = next_char(&p)) != 0;) {
-        width += find_glyph(code)->width;
+        text_width += find_glyph(code)->width;
     }
 
-    int x = center_x - width / 2;
+    int x = center_x - text_width / 2;
     for (const char *p = text; (code = next_char(&p)) != 0;) {
         const glyph_t *glyph = find_glyph(code);
         for (int i = 0; i < glyph->width * TEXT_HEIGHT; i++) {
@@ -83,8 +83,8 @@ void text_draw(uint16_t *canvas, int center_x, int y, const char *text, uint32_t
             int py = y + i / glyph->width;
             uint8_t pair = font_pixels[glyph->offset + i / 2];
             uint8_t shade = i & 1 ? pair & 15 : pair >> 4;
-            if (shade && px >= 0 && px < SCREEN_WIDTH && py >= 0 && py < SCREEN_HEIGHT) {
-                canvas[py * SCREEN_WIDTH + px] = shades[shade];
+            if (shade && px >= 0 && px < width && py >= 0 && py < height) {
+                canvas[py * width + px] = shades[shade];
             }
         }
         x += glyph->width;

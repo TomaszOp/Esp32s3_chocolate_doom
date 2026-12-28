@@ -4,6 +4,12 @@
 
 The program version is in [`include/version.h`](include/version.h). The web page shows it at the bottom.
 
+## 1.0.2
+
+Added:
+
+- **QR code with the pad address in the multiloader.** The first card after power-on is a QR code with the address of the web pad, and left and right go from it to the games. The size of the code follows the display selected in `config.h`. To turn the card off, set `MULTILOADER_QR_CARD` to `false`: the multiloader then works as in version 1.0.1.
+
 ## 1.0.1
 
 Support for the **Waveshare ESP32-S3-Touch-LCD-1.54** board. It has the display, microSD card reader, sound and buttons built in, so it needs no wiring. How to use it: [README](README.md#waveshare-esp32-s3-touch-lcd-154).

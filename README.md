@@ -198,6 +198,7 @@ All settings are in [`include/config.h`](include/config.h). Upload the program a
 | `WIFI_ENABLED`, `WIFI_SSID`, `WIFI_PASSWORD` | Wi-Fi and your home network |
 | `WEB_LANGUAGE` | language of the web page and of the multiloader menu: `PL` (Polish), `EN` (English), `ES` (Spanish), `CS` (Czech), `FR` (French), `DE` (German) or `RU` (Russian). The console always prints in English |
 | `WEB_PAD_ANALOG` | `true` = analog stick on the web pad: a slight tilt turns slowly, a full tilt fast; `false` = every tilt turns at the same speed. The turn speed slider on the page works in both cases. |
+| `MULTILOADER_QR_CARD` | `true` = the multiloader starts with a [card with a QR code](#multiloader) of the web pad address; `false` = it starts with the games. Needs `WIFI_ENABLED` `true`. |
 | `BUTTONS_ENABLED` | physical buttons |
 | `SOUND_DRIVER` | sound chip: `SOUND_MAX98357` or `SOUND_ES8311`, set together with the board |
 | `SOUND_VOLUME`, `MUSIC_ENABLED` | overall volume and music |
@@ -255,8 +256,10 @@ The `multiloader` environment replaces the single game with a menu of all eight 
 
 The menu shows one game at a time. RIGHT or DOWN goes to the next game, LEFT or UP to the previous one, and FIRE runs the game. In the serial console use the arrows and Enter.
 
+The first card after power-on is a QR code with the address of the web pad. Scan it with a phone connected to the network whose name is above the code. Left and right go to the games, and the card with the code is between the last and the first game. While the device is connecting to the home network, a message is shown instead of the code. The code has the largest size that fits on the display selected in `config.h`. To turn the card off, set `MULTILOADER_QR_CARD` to `false`.
+
 - The menu always appears after power-on, after RESET and after **Quit Game** in the game menu. If a game hangs, press RESET.
-- After power-on the game run last is selected, so FIRE is enough to run it again.
+- After power-on the game run last is selected, so FIRE is enough to run it again. When the card with the QR code is on, press left or right first: the first press after power-on shows this game.
 - After changing the game its program is copied to flash first, and then the game copies its data. Running the same game again copies nothing.
 - After changing the source code or `config.h`, build the games again and copy the new `.bin` files to the card. The Wi-Fi settings saved on the web page are shared by the menu and the games.
 - Uploading a single game over USB replaces the multiloader, and the other way round. Saved games stay on the card.

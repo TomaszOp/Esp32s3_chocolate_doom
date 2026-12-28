@@ -81,6 +81,7 @@ R"JSON({
 "menuNoFiles":"sin archivos",
 "menuCopying":"Copiando el programa de la tarjeta",
 "menuStarting":"Iniciando...",
+"menuConnecting":"Conectando a la red Wi-Fi...",
 "menuNoCard":"No se detecta la tarjeta SD. Revísala.",
 "menuNoGames":"No hay archivos WAD en la tarjeta",
 "menuBadFile":"El archivo del programa está dañado",

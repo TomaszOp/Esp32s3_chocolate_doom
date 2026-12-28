@@ -405,3 +405,19 @@ void lcd_show_lines(const uint16_t *pixels, int top, int height)
 #endif
     xSemaphoreGive(frame_free);
 }
+
+void lcd_show_screen(const uint16_t *pixels)
+{
+    xSemaphoreTake(frame_free, portMAX_DELAY);
+    for (int y = 0; y < DISPLAY_HEIGHT; y += STRIPE_LINES) {
+        const int lines = DISPLAY_HEIGHT - y < STRIPE_LINES ? DISPLAY_HEIGHT - y : STRIPE_LINES;
+        xSemaphoreTake(free_stripes, portMAX_DELAY);
+        uint16_t *out = stripes[(y / STRIPE_LINES) & 1];
+        memcpy(out, pixels + y * DISPLAY_WIDTH, lines * DISPLAY_WIDTH * sizeof(*out));
+        if (esp_lcd_panel_draw_bitmap(panel, 0, y, DISPLAY_WIDTH, y + lines, out) != ESP_OK) {
+            xSemaphoreGive(free_stripes);
+        }
+    }
+    wait_all_sent();
+    xSemaphoreGive(frame_free);
+}

@@ -119,3 +119,13 @@ static inline uint16_t lcd_color(uint8_t r, uint8_t g, uint8_t b)
  *                   Liczba linii, wielokrotność 10.
  */
 void lcd_show_lines(const uint16_t *pixels, int top, int height);
+
+/**
+ * @brief Shows a picture in the pixels of the display, without scaling. Returns when it has been sent.
+ *        \n
+ *        Pokazuje obraz w pikselach ekranu, bez skalowania. Wraca po jego wysłaniu.
+ *
+ * @param[in] pixels DISPLAY_WIDTH x DISPLAY_HEIGHT colors from lcd_color(). \n
+ *                   DISPLAY_WIDTH x DISPLAY_HEIGHT kolorów z lcd_color().
+ */
+void lcd_show_screen(const uint16_t *pixels);

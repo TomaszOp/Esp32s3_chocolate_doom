@@ -93,6 +93,7 @@ R"JSON({
 "menuNoFiles":"brak plików",
 "menuCopying":"Wgrywanie programu z karty",
 "menuStarting":"Uruchamianie...",
+"menuConnecting":"Łączenie z siecią Wi-Fi...",
 "menuNoCard":"Nie widzę karty SD. Sprawdź kartę.",
 "menuNoGames":"Na karcie nie ma plików WAD z grami",
 "menuBadFile":"Plik programu jest uszkodzony",

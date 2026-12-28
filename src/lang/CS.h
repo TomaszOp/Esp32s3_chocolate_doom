@@ -81,6 +81,7 @@ R"JSON({
 "menuNoFiles":"chybí soubory",
 "menuCopying":"Kopírování programu z karty",
 "menuStarting":"Spouštění...",
+"menuConnecting":"Připojování k síti Wi-Fi...",
 "menuNoCard":"Karta SD nenalezena. Zkontrolujte ji.",
 "menuNoGames":"Na kartě nejsou soubory WAD s hrami",
 "menuBadFile":"Soubor programu je poškozený",

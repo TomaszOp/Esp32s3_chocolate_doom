@@ -81,6 +81,7 @@ R"JSON({
 "menuNoFiles":"non trouvé",
 "menuCopying":"Copie du programme depuis la carte",
 "menuStarting":"Démarrage...",
+"menuConnecting":"Connexion au réseau Wi-Fi...",
 "menuNoCard":"Carte SD introuvable. Vérifiez la carte.",
 "menuNoGames":"Aucun fichier WAD sur la carte",
 "menuBadFile":"Le fichier du programme est endommagé",

@@ -81,6 +81,7 @@ R"JSON({
 "menuNoFiles":"Datei fehlt",
 "menuCopying":"Programm wird von der Karte kopiert",
 "menuStarting":"Wird gestartet...",
+"menuConnecting":"WLAN wird verbunden...",
 "menuNoCard":"Keine SD-Karte gefunden. Karte prüfen.",
 "menuNoGames":"Keine WAD-Dateien auf der Karte",
 "menuBadFile":"Die Programmdatei ist beschädigt",
