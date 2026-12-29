@@ -13,12 +13,15 @@
 /// @brief Network settings. The texts end with a zero. \n
 /// Ustawienia sieci. Teksty kończą się zerem.
 typedef struct {
-    /// @brief true = the ESP32 creates its own network called name. \n
-    /// true = ESP32 tworzy własną sieć o nazwie name.
+    /// @brief true = the ESP32 creates its own network called own_ssid. \n
+    /// true = ESP32 tworzy własną sieć o nazwie own_ssid.
     bool own_network;
-    /// @brief Device name. \n
-    /// Nazwa urządzenia.
+    /// @brief Device name shown in the router. \n
+    /// Nazwa urządzenia widoczna w routerze.
     char name[33];
+    /// @brief Own network name. \n
+    /// Nazwa własnej sieci.
+    char own_ssid[33];
     /// @brief Home network name. \n
     /// Nazwa sieci domowej.
     char ssid[33];

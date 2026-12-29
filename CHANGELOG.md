@@ -4,6 +4,18 @@
 
 The program version is in [`include/version.h`](include/version.h). The web page shows it at the bottom.
 
+## 1.3.2
+
+**Build all games and the multiloader again** and copy the new `.bin` files to the card. The new programs ignore Wi-Fi settings saved earlier on the web page and use `config.h`, so enter the home network on the page again.
+
+Added:
+
+- **A separate name for the device's own network.** `WIFI_OWN_SSID` in `config.h` sets the name (SSID) of the network created by the device, and `WIFI_DEVICE_NAME` only the name shown in the router. The WIFI tab shows the name that belongs to the selected mode.
+
+Changed:
+
+- **The default name is `HellBox`** instead of `Hexen`, both in the router and for the device's own network.
+
 ## 1.3.1
 
 Fixed:

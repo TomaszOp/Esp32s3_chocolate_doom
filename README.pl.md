@@ -199,6 +199,8 @@ Wszystkie ustawienia są w pliku [`include/config.h`](include/config.h). Po zmia
 | `LCD_SCALING`, `LCD_PICTURE_WIDTH`, `LCD_PICTURE_HEIGHT`, `LCD_ROTATION` | [skalowanie i obrót obrazu](#skalowanie-i-obrót-obrazu) |
 | `LCD_COLOR_BGR`, `LCD_INVERT_COLORS` | zmień je, jeśli kolory są złe |
 | `WIFI_ENABLED`, `WIFI_SSID`, `WIFI_PASSWORD` | Wi-Fi i Twoja sieć domowa |
+| `WIFI_DEVICE_NAME` | nazwa urządzenia widoczna w routerze, domyślnie `HellBox` |
+| `WIFI_OWN_SSID`, `WIFI_OWN_PASSWORD` | nazwa (SSID) i hasło sieci tworzonej przez urządzenie, domyślnie `HellBox` bez hasła |
 | `WEB_LANGUAGE` | język strony WWW i menu programu multiloader: `PL` (polski), `EN` (angielski), `ES` (hiszpański), `CS` (czeski), `FR` (francuski), `DE` (niemiecki) albo `RU` (rosyjski). Konsola zawsze pisze po angielsku |
 | `WEB_PAD_ANALOG` | `true` = analogowa gałka na stronie: lekkie wychylenie obraca powoli, pełne szybko; `false` = każde wychylenie obraca tak samo szybko. Suwak czułości obrotu działa w obu przypadkach. |
 | `MULTILOADER_QR_CARD` | `true` = multiloader zaczyna od [karty z kodem QR](#multiloader-menu-gier) adresu pada; `false` = zaczyna od gier. Wymaga `WIFI_ENABLED` `true`. |
@@ -283,9 +285,9 @@ Pierwszą kartą po włączeniu jest kod QR z adresem strony z padem. Zeskanuj g
 
 ## Strona WWW
 
-Strona działa w każdej nowej przeglądarce na telefonie, tablecie i komputerze. Jej adres wypisuje konsola po połączeniu, na przykład `web pad: http://192.168.1.50`. Urządzenie znajdziesz też w routerze pod nazwą `Hexen`.
+Strona działa w każdej nowej przeglądarce na telefonie, tablecie i komputerze. Jej adres wypisuje konsola po połączeniu, na przykład `web pad: http://192.168.1.50`. Urządzenie znajdziesz też w routerze pod nazwą `HellBox`.
 
-Gdy sieć domowa nie jest ustawiona albo nie uda się z nią połączyć przez 15 sekund, urządzenie tworzy własną otwartą sieć `Hexen`. Połącz z nią telefon i otwórz <http://192.168.4.1>.
+Gdy sieć domowa nie jest ustawiona albo nie uda się z nią połączyć przez 15 sekund, urządzenie tworzy własną otwartą sieć `HellBox`. Połącz z nią telefon i otwórz <http://192.168.4.1>.
 
 ### Zakładka PAD
 
@@ -338,7 +340,7 @@ Doom i inne gry na jego silniku nie mają skoku, lotu ani przedmiotów. Ich pad 
 
 - Pokazuje bieżącą sieć, adres i siłę sygnału.
 - Szuka sieci i łączy się z wybraną albo tworzy własną sieć urządzenia.
-- Zmienia hasło i nazwę urządzenia oraz restartuje urządzenie.
+- Zmienia hasło, nazwę urządzenia i nazwę jego własnej sieci oraz restartuje urządzenie.
 - Ustawienia są zapisywane w urządzeniu i mają pierwszeństwo przed `config.h`, dopóki nie zmienisz w nim wartości dotyczących sieci.
 - Działają tylko sieci 2,4 GHz.
 

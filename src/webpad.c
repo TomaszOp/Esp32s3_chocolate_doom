@@ -364,6 +364,8 @@ static esp_err_t on_wifi_get(httpd_req_t *req)
     httpd_resp_sendstr_chunk(req, s.own_password[0] ? ",\"own_password\":true" : ",\"own_password\":false");
     httpd_resp_sendstr_chunk(req, ",\"name\":");
     httpd_resp_sendstr_chunk(req, json_string(text, s.name));
+    httpd_resp_sendstr_chunk(req, ",\"own_ssid\":");
+    httpd_resp_sendstr_chunk(req, json_string(text, s.own_ssid));
     httpd_resp_sendstr_chunk(req, ",\"ssid\":");
     httpd_resp_sendstr_chunk(req, json_string(text, s.ssid));
     // Wartosci pasuja do {0}, {1} i {2} w napisie.
@@ -476,12 +478,16 @@ static esp_err_t on_wifi_post(httpd_req_t *req)
 
     wifi_get_settings(&s);
     s.own_network = form_flag(body, "own");
-    if (!form_value(body, "name", s.name, sizeof(s.name)) || !s.name[0]) {
-        return send_text(req, "400 Bad Request", "errName");
-    }
 
     bool same_network = true;
-    if (!s.own_network) {
+    if (s.own_network) {
+        if (!form_value(body, "own_ssid", s.own_ssid, sizeof(s.own_ssid)) || !s.own_ssid[0]) {
+            return send_text(req, "400 Bad Request", "errSsid");
+        }
+    } else {
+        if (!form_value(body, "name", s.name, sizeof(s.name)) || !s.name[0]) {
+            return send_text(req, "400 Bad Request", "errName");
+        }
         if (!form_value(body, "ssid", ssid, sizeof(ssid)) || !ssid[0]) {
             return send_text(req, "400 Bad Request", "errSsid");
         }

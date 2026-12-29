@@ -4,6 +4,18 @@
 
 Wersja programu jest w pliku [`include/version.h`](include/version.h). Strona WWW pokazuje ją na dole.
 
+## 1.3.2
+
+**Skompiluj od nowa wszystkie gry i multiloader** i skopiuj nowe pliki `.bin` na kartę. Nowe programy pomijają ustawienia Wi-Fi zapisane wcześniej na stronie WWW i biorą je z `config.h`, więc sieć domową podaj na stronie jeszcze raz.
+
+Dodane:
+
+- **Osobna nazwa własnej sieci urządzenia.** `WIFI_OWN_SSID` w `config.h` ustawia nazwę (SSID) sieci tworzonej przez urządzenie, a `WIFI_DEVICE_NAME` tylko nazwę widoczną w routerze. Zakładka WIFI pokazuje nazwę, która dotyczy wybranego trybu.
+
+Zmienione:
+
+- **Domyślna nazwa to `HellBox`** zamiast `Hexen`, w routerze i dla własnej sieci urządzenia.
+
 ## 1.3.1
 
 Poprawione:

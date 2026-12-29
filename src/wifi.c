@@ -40,6 +40,7 @@ _Static_assert(PASSWORD_OK(WIFI_PASSWORD), "WIFI_PASSWORD: 8-63 characters or em
 _Static_assert(PASSWORD_OK(WIFI_OWN_PASSWORD), "WIFI_OWN_PASSWORD: 8-63 characters or empty");
 _Static_assert(sizeof(WIFI_SSID) <= 33, "WIFI_SSID: at most 32 characters");
 _Static_assert(sizeof(WIFI_DEVICE_NAME) >= 2 && sizeof(WIFI_DEVICE_NAME) <= 33, "WIFI_DEVICE_NAME: 1-32 characters");
+_Static_assert(sizeof(WIFI_OWN_SSID) >= 2 && sizeof(WIFI_OWN_SSID) <= 33, "WIFI_OWN_SSID: 1-32 characters");
 
 /// @brief Name of this module in the log. \n
 /// Nazwa tego modułu w logu.
@@ -123,6 +124,7 @@ static void default_settings(wifi_settings_t *s)
 {
     memset(s, 0, sizeof(*s));
     strcpy(s->name, WIFI_DEVICE_NAME);
+    strcpy(s->own_ssid, WIFI_OWN_SSID);
     strcpy(s->ssid, WIFI_SSID);
     strcpy(s->password, WIFI_PASSWORD);
     strcpy(s->own_password, WIFI_OWN_PASSWORD);
@@ -229,8 +231,8 @@ static esp_err_t start_own_network(void)
     esp_timer_stop(tick_timer);
     esp_wifi_stop();
 
-    config.ap.ssid_len = strlen(active.name);
-    memcpy(config.ap.ssid, active.name, config.ap.ssid_len);
+    config.ap.ssid_len = strlen(active.own_ssid);
+    memcpy(config.ap.ssid, active.own_ssid, config.ap.ssid_len);
     strcpy((char *)config.ap.password, active.own_password);
     config.ap.authmode = active.own_password[0] ? WIFI_AUTH_WPA2_PSK : WIFI_AUTH_OPEN;
 
@@ -239,7 +241,7 @@ static esp_err_t start_own_network(void)
     ESP_RETURN_ON_ERROR(esp_wifi_set_config(WIFI_IF_AP, &config), TAG, "own network");
     ESP_RETURN_ON_ERROR(esp_wifi_start(), TAG, "start");
     ESP_LOGI(TAG, "Own network \"%s\" (%s), web pad: http://192.168.4.1",
-             active.name, active.own_password[0] ? "password protected" : "open");
+             active.own_ssid, active.own_password[0] ? "password protected" : "open");
     return ESP_OK;
 }
 
@@ -405,7 +407,7 @@ void wifi_get_state(wifi_state_t *state)
     }
     if (mode == WIFI_MODE_APSTA) {
         state->status = WIFI_OWN_NETWORK;
-        strcpy(state->ssid, settings.name);
+        strcpy(state->ssid, settings.own_ssid);
         esp_netif_get_ip_info(ap_netif, &ip);
     } else if (esp_wifi_sta_get_ap_info(&ap) == ESP_OK && esp_netif_get_ip_info(sta_netif, &ip) == ESP_OK
                && ip.ip.addr != 0) {

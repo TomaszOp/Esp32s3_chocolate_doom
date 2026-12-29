@@ -302,7 +302,8 @@ Sterownik musi przyjmować kolory 16-bitowe (RGB565). ILI9488 po SPI przyjmuje t
 | `WIFI_ENABLED` | `true` | true = Wi-Fi i strona z padem; false = bez Wi-Fi, więcej wolnej pamięci. Adres strony wypisuje monitor. Sieć można też ustawić na stronie (zakładka WIFI). Zapisane tam wartości mają pierwszeństwo, dopóki nie zmienisz któregoś z poniższych parametrów: wtedy znów obowiązuje `config.h`. |
 | `WIFI_SSID` | `""` | Nazwa Twojej sieci domowej, tylko 2,4 GHz. Pusta = ESP32 tworzy własną sieć. Własna sieć powstaje też wtedy, gdy nie uda się połączyć przez 15 sekund. |
 | `WIFI_PASSWORD` | `""` | Hasło sieci domowej, 8-63 znaki. Puste = sieć otwarta. |
-| `WIFI_DEVICE_NAME` | `"Hexen"` | Nazwa urządzenia widoczna w routerze, a także nazwa własnej sieci ESP32. |
+| `WIFI_DEVICE_NAME` | `"HellBox"` | Nazwa urządzenia widoczna w routerze, 1-32 znaki. Znaki inne niż litery a-z i A-Z oraz cyfry są zamieniane na myślniki. |
+| `WIFI_OWN_SSID` | `"HellBox"` | Nazwa (SSID) własnej sieci ESP32, 1-32 znaki. |
 | `WIFI_OWN_PASSWORD` | `""` | Hasło własnej sieci ESP32, 8-63 znaki. Puste = sieć otwarta. |
 | `WIFI_COUNTRY` | `"PL"` | Kod kraju, decyduje o dozwolonych kanałach radia (w Polsce 1-13). To nie jest język strony, ten ustawia WEB_LANGUAGE. |
 | `WEB_LANGUAGE` | `EN` | Język strony z padem i ustawieniami Wi-Fi oraz menu programu multiloader, bez cudzysłowu: PL (polski), EN (angielski), ES (hiszpański), CS (czeski), FR (francuski), DE (niemiecki), RU (rosyjski). Każdy język to jeden plik w src/lang. W PL.h jest opis, jak dodać następny. |
@@ -397,7 +398,7 @@ Sterownik musi przyjmować kolory 16-bitowe (RGB565). ILI9488 po SPI przyjmuje t
 | `/`, `/wifi` | GET | strona: pad albo ustawienia Wi-Fi |
 | `/ws` | WebSocket | wciśnięte przyciski jako liczba dziesiętna, bit n = przycisk n z `game_port.h`; przy używaniu gałki także prędkość obrotu od -100 (w lewo) do 100 (w prawo), np. `1 -35` |
 | `/api/wifi` | GET | ustawienia i stan połączenia jako JSON, bez haseł |
-| `/api/wifi` | POST | nowe ustawienia: `own`, `name`, `ssid`, `password`, `open` |
+| `/api/wifi` | POST | nowe ustawienia: `own`, `name`, `ssid`, `own_ssid`, `password`, `open` |
 | `/api/scan` | GET | lista sieci: `ssid`, `rssi`, `open` |
 | `/api/restart` | POST | restart urządzenia |
 

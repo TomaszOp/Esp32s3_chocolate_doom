@@ -132,10 +132,11 @@ form small{opacity:.8;line-height:1.4}
 <button type="button" id="scan" data-t="scan"></button>
 <div id="list"></div>
 </div>
+<label class="col" id="ownBox"><span data-t="ssid"></span><input type="text" id="ownSsid" maxlength="32" autocapitalize="off" spellcheck="false"></label>
 <label class="col"><span data-t="password"></span><input type="password" id="pass" maxlength="63" autocomplete="new-password"></label>
 <label><input type="checkbox" id="showPass"> <span data-t="passwordShow"></span></label>
 <label><input type="checkbox" id="open"> <span data-t="open"></span></label>
-<label class="col"><span id="nameLabel"></span><input type="text" id="name" maxlength="32" autocapitalize="off" spellcheck="false"></label>
+<label class="col" id="nameBox"><span data-t="name"></span><input type="text" id="name" maxlength="32" autocapitalize="off" spellcheck="false"></label>
 <div id="msg"></div>
 <div class="row"><button class="main" id="save"></button><button type="button" id="restart" data-t="restart"></button></div>
 <small data-t="help"></small>
@@ -346,8 +347,7 @@ const own=()=>document.querySelector('[name=own]:checked').value==='1';
 const say=(text,cls)=>{$('msg').textContent=text;$('msg').className=cls||'';};
 function fillWifi(){
   const o=own(),known=o?cfg.own_password:cfg.password;
-  $('home').hidden=o;
-  $('nameLabel').textContent=t(o?'nameOwn':'nameHome');
+  $('home').hidden=$('nameBox').hidden=o;$('ownBox').hidden=!o;
   $('save').textContent=t(o?'saveOwn':'saveHome');
   $('open').checked=!known&&(o||cfg.ssid!=='');
   $('pass').value='';
@@ -363,7 +363,7 @@ async function loadWifi(){
   try{
     cfg=await(await fetch('/api/wifi',{cache:'no-store'})).json();
     document.querySelector('[name=own][value="'+(cfg.own?1:0)+'"]').checked=true;
-    $('ssid').value=cfg.ssid;$('name').value=cfg.name;$('now').textContent=t(...cfg.now);
+    $('ssid').value=cfg.ssid;$('name').value=cfg.name;$('ownSsid').value=cfg.own_ssid;$('now').textContent=t(...cfg.now);
     fillWifi();say('');
   }catch(e){cfg=null;say(t('errLoad'),'err');}
 }
@@ -391,13 +391,14 @@ $('scan').onclick=async()=>{
 $('form').onsubmit=async e=>{
   e.preventDefault();
   if(!cfg)return;
-  const o=own(),name=$('name').value.trim(),body=new URLSearchParams({own:o?1:0,name,ssid:$('ssid').value,
+  const o=own(),ownSsid=$('ownSsid').value.trim();
+  const body=new URLSearchParams({own:o?1:0,name:$('name').value.trim(),ssid:$('ssid').value,own_ssid:ownSsid,
     open:$('open').checked?1:0,password:$('open').checked?'':$('pass').value});
   say(t('saving'));
   try{
     const r=await fetch('/api/wifi',{method:'POST',body});
     if(!r.ok)throw new Error(await r.text());
-    say(o?t('savedOwn',name):t('savedHome',$('ssid').value),'ok');
+    say(o?t('savedOwn',ownSsid):t('savedHome',$('ssid').value),'ok');
   }catch(e){say(t(e instanceof TypeError?'errConnection':e.message),'err');}
 };
 $('restart').onclick=async()=>{

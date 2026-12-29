@@ -199,6 +199,8 @@ All settings are in [`include/config.h`](include/config.h). Upload the program a
 | `LCD_SCALING`, `LCD_PICTURE_WIDTH`, `LCD_PICTURE_HEIGHT`, `LCD_ROTATION` | [picture scaling and rotation](#picture-scaling-and-rotation) |
 | `LCD_COLOR_BGR`, `LCD_INVERT_COLORS` | change them if the colors are wrong |
 | `WIFI_ENABLED`, `WIFI_SSID`, `WIFI_PASSWORD` | Wi-Fi and your home network |
+| `WIFI_DEVICE_NAME` | device name shown in the router, `HellBox` by default |
+| `WIFI_OWN_SSID`, `WIFI_OWN_PASSWORD` | name (SSID) and password of the network created by the device, by default `HellBox` without a password |
 | `WEB_LANGUAGE` | language of the web page and of the multiloader menu: `PL` (Polish), `EN` (English), `ES` (Spanish), `CS` (Czech), `FR` (French), `DE` (German) or `RU` (Russian). The console always prints in English |
 | `WEB_PAD_ANALOG` | `true` = analog stick on the web pad: a slight tilt turns slowly, a full tilt fast; `false` = every tilt turns at the same speed. The turn speed slider on the page works in both cases. |
 | `MULTILOADER_QR_CARD` | `true` = the multiloader starts with a [card with a QR code](#multiloader) of the web pad address; `false` = it starts with the games. Needs `WIFI_ENABLED` `true`. |
@@ -283,9 +285,9 @@ The first card after power-on is a QR code with the address of the web pad. Scan
 
 ## Web page
 
-The page works in any modern browser on a phone, tablet or computer. The console prints its address after connecting, for example `web pad: http://192.168.1.50`. You can also find the device in your router under the name `Hexen`.
+The page works in any modern browser on a phone, tablet or computer. The console prints its address after connecting, for example `web pad: http://192.168.1.50`. You can also find the device in your router under the name `HellBox`.
 
-When no home network is set, or the device cannot connect to it within 15 seconds, it creates its own open network called `Hexen`. Connect the phone to it and open <http://192.168.4.1>.
+When no home network is set, or the device cannot connect to it within 15 seconds, it creates its own open network called `HellBox`. Connect the phone to it and open <http://192.168.4.1>.
 
 ### PAD tab
 
@@ -338,7 +340,7 @@ Doom and the other games on its engine have no jumping, flying or inventory. The
 
 - Shows the current network, address and signal strength.
 - Searches for networks and connects to the selected one, or creates the device's own network.
-- Changes the password and the device name, and restarts the device.
+- Changes the password, the device name and the name of the device's own network, and restarts the device.
 - Settings are saved in the device and take precedence over `config.h` until you change the network values in `config.h`.
 - Only 2.4 GHz networks work.
 

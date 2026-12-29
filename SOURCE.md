@@ -294,7 +294,8 @@ The driver must accept 16-bit colors (RGB565). The ILI9488 on SPI accepts only 3
 | `WIFI_ENABLED` | `true` | true = Wi-Fi and the web pad page; false = no Wi-Fi, more free memory. The monitor prints the page address. The network can also be set up on the page (WIFI tab). Settings saved there take precedence until you change one of the parameters below: then `config.h` applies again. |
 | `WIFI_SSID` | `""` | Name of your home network, 2.4 GHz only. Empty = the ESP32 creates its own network. The ESP32 also creates its own network when it cannot connect within 15 seconds. |
 | `WIFI_PASSWORD` | `""` | Home network password, 8-63 characters. Empty = open network. |
-| `WIFI_DEVICE_NAME` | `"Hexen"` | Device name shown in the router, also the name of the ESP32's own network. |
+| `WIFI_DEVICE_NAME` | `"HellBox"` | Device name shown in the router, 1-32 characters. Characters other than letters a-z and A-Z and digits are replaced with hyphens. |
+| `WIFI_OWN_SSID` | `"HellBox"` | Name (SSID) of the ESP32's own network, 1-32 characters. |
 | `WIFI_OWN_PASSWORD` | `""` | Password of the ESP32's own network, 8-63 characters. Empty = open network. |
 | `WIFI_COUNTRY` | `"PL"` | Country code, selects the allowed radio channels (1-13 in Poland). It is not the page language, see WEB_LANGUAGE. |
 | `WEB_LANGUAGE` | `EN` | Language of the web pad and Wi-Fi settings page and of the multiloader menu, without quotes: PL (Polish), EN (English), ES (Spanish), CS (Czech), FR (French), DE (German), RU (Russian). Each language is one file in src/lang. PL.h explains how to add another one. |
@@ -389,7 +390,7 @@ The driver must accept 16-bit colors (RGB565). The ILI9488 on SPI accepts only 3
 | `/`, `/wifi` | GET | the page: pad or Wi-Fi settings |
 | `/ws` | WebSocket | pressed buttons as a decimal number, bit n = button n from `game_port.h`; while the stick is used also the turning speed from -100 (left) to 100 (right), for example `1 -35` |
 | `/api/wifi` | GET | settings and connection status as JSON, without passwords |
-| `/api/wifi` | POST | new settings: `own`, `name`, `ssid`, `password`, `open` |
+| `/api/wifi` | POST | new settings: `own`, `name`, `ssid`, `own_ssid`, `password`, `open` |
 | `/api/scan` | GET | list of networks: `ssid`, `rssi`, `open` |
 | `/api/restart` | POST | restart of the device |
 

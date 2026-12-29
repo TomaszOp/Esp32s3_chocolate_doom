@@ -243,9 +243,15 @@
 /// Hasło sieci domowej, 8-63 znaki. Puste = sieć otwarta.
 #define WIFI_PASSWORD       ""
 
-/// @brief Device name shown in the router, also the name of the ESP32's own network. \n
-/// Nazwa urządzenia widoczna w routerze, a także nazwa własnej sieci ESP32.
-#define WIFI_DEVICE_NAME    "Hexen"
+/// @brief Device name shown in the router, 1-32 characters. Characters other than letters a-z and A-Z and
+/// digits are replaced with hyphens. \n
+/// Nazwa urządzenia widoczna w routerze, 1-32 znaki. Znaki inne niż litery a-z i A-Z oraz cyfry są
+/// zamieniane na myślniki.
+#define WIFI_DEVICE_NAME    "HellBox"
+
+/// @brief Name (SSID) of the ESP32's own network, 1-32 characters. \n
+/// Nazwa (SSID) własnej sieci ESP32, 1-32 znaki.
+#define WIFI_OWN_SSID       "HellBox"
 
 /// @brief Password of the ESP32's own network, 8-63 characters. Empty = open network. \n
 /// Hasło własnej sieci ESP32, 8-63 znaki. Puste = sieć otwarta.
