@@ -6,7 +6,7 @@ sdkconfig.*
 *.wad
 *.WAD
 wad/
-.vscode/
+.vscode/*
 !.vscode/extensions.json
 sdcard/
 
