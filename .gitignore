@@ -5,8 +5,9 @@ sdkconfig.*
 !sdkconfig.multi.defaults
 *.wad
 *.WAD
-wad/
+/wad/
 .vscode/*
 !.vscode/extensions.json
-sdcard/
+
+sdcard/HellBox/bin/*.bin
 
