@@ -4,6 +4,12 @@
 
 Wersja programu jest w pliku [`include/version.h`](include/version.h). Strona WWW pokazuje ją na dole.
 
+## 1.3.1
+
+Poprawione:
+
+- **Pad WWW w Safari.** Strona nie powiększa się od gestu dwoma palcami ani od podwójnego stuknięcia. Na iPhonie, gdzie Safari nie pozwala na pełny ekran, przycisk pełnego ekranu pokazuje, jak dodać pad do ekranu początkowego. Pełny ekran działa też na iPadach z systemem starszym niż 16.4.
+
 ## 1.3.0
 
 Dodane:

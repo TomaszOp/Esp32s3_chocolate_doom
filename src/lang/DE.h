@@ -11,6 +11,7 @@ R"JSON({
 "cross":"Steuerkreuz",
 "fullscreen":"Vollbild",
 "fullscreenExit":"Vollbild beenden",
+"fullscreenIphone":"Safari auf dem iPhone erlaubt Webseiten kein Vollbild. Tippe auf Teilen (in neuerem Safari zuerst auf •••), wähle „Zum Home-Bildschirm“ und öffne das Pad über dieses Symbol.",
 "refresh":"neu verbinden",
 "online":"online",
 "offline":"offline",

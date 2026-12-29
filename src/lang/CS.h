@@ -11,6 +11,7 @@ R"JSON({
 "cross":"kříž",
 "fullscreen":"celá obrazovka",
 "fullscreenExit":"ukončit celou obrazovku",
+"fullscreenIphone":"Safari na iPhonu nedovolí stránce zapnout celou obrazovku. Klepněte na Sdílet (v novějším Safari nejdřív na •••), zvolte přidání na plochu a ovladač otevírejte z této ikony.",
 "refresh":"znovu připojit",
 "online":"online",
 "offline":"offline",

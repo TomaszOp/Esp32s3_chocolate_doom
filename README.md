@@ -325,6 +325,7 @@ Doom and the other games on its engine have no jumping, flying or inventory. The
 
 - Several buttons can be held at the same time, so you can walk and fight.
 - The buttons at the top switch between stick and d-pad, swap the sides and turn on full screen. The browser remembers the layout.
+- Safari on iPhone does not let a page turn on full screen. Add the pad to the Home Screen (Share, in newer Safari tap ••• first) and open it from that icon: the browser bars are then gone. The full screen button reminds you of this. The icon works as long as the device keeps the same address.
 - The TURN SPEED slider changes only turning with the stick. Walking, stepping sideways, the d-pad and physical buttons keep their speed. The browser remembers the setting, 70% at first. 100% is the full running turn speed of the game.
 - The page arranges its buttons for the running game by itself, also when the multiloader starts another game or returns to the menu. This takes a few seconds. The &#8635; button connects to the device again at once.
 - The bottom of the page shows the program version.

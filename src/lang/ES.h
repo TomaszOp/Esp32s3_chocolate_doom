@@ -11,6 +11,7 @@ R"JSON({
 "cross":"cruceta",
 "fullscreen":"pantalla completa",
 "fullscreenExit":"salir de pantalla completa",
+"fullscreenIphone":"Safari en el iPhone no permite que una página use la pantalla completa. Toca Compartir (en Safari más reciente, primero •••), elige añadir a la pantalla de inicio y abre el mando desde ese icono.",
 "refresh":"volver a conectar",
 "online":"en línea",
 "offline":"sin red",

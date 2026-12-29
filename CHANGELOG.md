@@ -4,6 +4,12 @@
 
 The program version is in [`include/version.h`](include/version.h). The web page shows it at the bottom.
 
+## 1.3.1
+
+Fixed:
+
+- **Web pad in Safari.** The page no longer zooms on a two-finger gesture or a double tap. On iPhone, where Safari does not allow full screen, the full screen button shows how to add the pad to the Home Screen. Full screen also works on iPads with a system older than 16.4.
+
 ## 1.3.0
 
 Added:

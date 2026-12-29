@@ -2,6 +2,7 @@
 <html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="icon" href="data:,">
 <title>%GAME%</title>
 <!-- Wirtualny pad (/) i ustawienia Wi-Fi (/wifi). Opis API jest w webpad.c, napisy w src/lang. -->
@@ -277,6 +278,16 @@ addEventListener('blur',releaseAll);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll();});
 addEventListener('contextmenu',e=>{if(view==='')e.preventDefault();});
 
+// ---- bez powiekszania strony ----
+// Safari pomija user-scalable=no, a touch-action nie zawsze wystarcza. Zdarzenia gesture* (dwa palce) ma tylko Safari.
+// Zablokowany touchstart wylacza powiekszanie podwojnym stuknieciem, lupe i cofanie strony ruchem od krawedzi.
+// Przyciski pada dzialaja dalej, bo uzywaja zdarzen pointer*. Suwak, przyciski na gorze i ustawienia potrzebuja
+// zwyklego dotyku, tam podwojne stukniecie wylacza touch-action.
+for(const n of['gesturestart','gesturechange'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchstart',e=>{
+  if(e.cancelable&&!e.target.closest('#turnMax,header button,#vWifi'))e.preventDefault();
+},{passive:false});
+
 // ---- widoki: przelaczane bez przeladowania, wiec pelny ekran zostaje ----
 let view='';
 function show(name,push){
@@ -310,15 +321,22 @@ try{$('turnMax').value=localStorage.getItem('turn')||70;}catch(e){$('turnMax').v
 $('turnMax').oninput=()=>{showTurn();try{localStorage.setItem('turn',$('turnMax').value);}catch(e){}};
 showTurn();
 
+// ---- pelny ekran ----
+// Safari na iPhonie nie pozwala na pelny ekran strony. Robi to dopiero ikona na ekranie poczatkowym, wiec przycisk
+// pokazuje wtedy, jak ja dodac. navigator.standalone jest tylko w Safari: false w karcie, true po otwarciu z ikony.
+// Nazwy z "webkit" sa dla iPadow z systemem starszym niz 16.4.
 const root=document.documentElement;
-$('fs').hidden=!root.requestFullscreen;
-const fsLabel=()=>$('fs').textContent=t(document.fullscreenElement?'fullscreenExit':'fullscreen');
+const fsEnter=root.requestFullscreen||root.webkitRequestFullscreen,fsExit=document.exitFullscreen||document.webkitExitFullscreen;
+const fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement;
+$('fs').hidden=!fsEnter&&navigator.standalone!==false;
+const fsLabel=()=>$('fs').textContent=t(fsOn()?'fullscreenExit':'fullscreen');
 fsLabel();
-document.addEventListener('fullscreenchange',fsLabel);
+for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,fsLabel);
 $('fs').onclick=async()=>{
+  if(!fsEnter){alert(t('fullscreenIphone'));return;}
   try{
-    if(document.fullscreenElement)await document.exitFullscreen();
-    else{await root.requestFullscreen();await screen.orientation.lock('landscape');}
+    if(fsOn())await fsExit.call(document);
+    else{await fsEnter.call(root);await screen.orientation.lock('landscape');}
   }catch(e){}       // blokady obrotu nie ma np. na komputerze
 };
 

@@ -23,6 +23,7 @@ R"JSON({
 "cross":"krzyżak",
 "fullscreen":"pełny ekran",
 "fullscreenExit":"zamknij pełny ekran",
+"fullscreenIphone":"Safari na iPhonie nie pozwala stronie włączyć pełnego ekranu. Stuknij Udostępnij (w nowszym Safari najpierw przycisk •••), wybierz dodanie do ekranu początkowego i otwieraj pad z tej ikony.",
 "refresh":"połącz ponownie",
 "online":"online",
 "offline":"offline",

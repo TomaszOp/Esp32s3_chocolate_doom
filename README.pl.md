@@ -325,6 +325,7 @@ Doom i inne gry na jego silniku nie mają skoku, lotu ani przedmiotów. Ich pad 
 
 - Można trzymać kilka przycisków naraz, więc da się jednocześnie iść i walczyć.
 - Przyciski na górze przełączają gałkę i krzyżak, zamieniają strony i włączają pełny ekran. Przeglądarka pamięta układ.
+- Safari na iPhonie nie pozwala stronie włączyć pełnego ekranu. Dodaj pad do ekranu początkowego (Udostępnij, w nowszym Safari najpierw przycisk •••) i otwieraj go z tej ikony: znika wtedy pasek przeglądarki. Przycisk pełnego ekranu przypomina o tym. Ikona działa, dopóki urządzenie ma ten sam adres.
 - Suwak CZUŁOŚĆ OBROTU zmienia tylko obrót gałką. Chodzenie, krok w bok, krzyżak i fizyczne przyciski mają stałą prędkość. Przeglądarka pamięta ustawienie, na początku jest to 70%. 100% to pełna prędkość obrotu w biegu z gry.
 - Strona sama układa przyciski dla działającej gry, także wtedy, gdy multiloader uruchomi inną grę albo wróci menu. Trwa to kilka sekund. Przycisk &#8635; od razu łączy się z urządzeniem ponownie.
 - Na dole strony jest numer wersji programu.

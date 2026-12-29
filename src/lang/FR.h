@@ -11,6 +11,7 @@ R"JSON({
 "cross":"croix",
 "fullscreen":"plein écran",
 "fullscreenExit":"quitter le plein écran",
+"fullscreenIphone":"Safari sur iPhone ne permet pas à une page de passer en plein écran. Touchez Partager (dans les versions récentes, d'abord •••), choisissez l'ajout à l'écran d'accueil et ouvrez la manette avec cette icône.",
 "refresh":"reconnecter",
 "online":"en ligne",
 "offline":"hors ligne",

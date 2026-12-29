@@ -11,6 +11,7 @@ R"JSON({
 "cross":"d-pad",
 "fullscreen":"full screen",
 "fullscreenExit":"exit full screen",
+"fullscreenIphone":"Safari on iPhone does not let a page turn on full screen. Tap Share (in newer Safari tap ••• first), choose Add to Home Screen and open the pad from that icon.",
 "refresh":"reconnect",
 "online":"online",
 "offline":"offline",
