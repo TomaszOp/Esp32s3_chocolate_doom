@@ -4,6 +4,14 @@
 
 The program version is in [`include/version.h`](include/version.h). The web page shows it at the bottom.
 
+## 1.3.0
+
+Added:
+
+- **Strife, the tenth game.** A new `strife` environment, an entry in the multiloader menu and the fourth engine of Chocolate Doom. It needs `strife1.wad` from your own copy of the game in the `HellBox/wad` directory, and the voices need `voices.wad` in the same place. For the game to appear in the menu, build and upload the multiloader again. The other games work without building them again.
+- **The web pad in Strife** has JUMP and a MISSION button, which shows the current mission. The same works with physical buttons.
+- **A new game in Strife without a keyboard.** The program enters the name of the character by itself.
+
 ## 1.2.0
 
 Added:

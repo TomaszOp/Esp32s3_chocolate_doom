@@ -1,7 +1,7 @@
-# Hexen, Heretic, Doom and other games for ESP32-S3
+# Hexen, Heretic, Doom, Strife and other games for ESP32-S3
 
-**A port of [Chocolate Doom](https://www.chocolate-doom.org/) 3.1.1 (its Hexen, Heretic and Doom engines) to the ESP32-S3 microcontroller.**
-Play the original Doom from 1993, Doom II or Heretic from 1994, Hexen from 1995, both parts of Final Doom from 1996 (TNT: Evilution and The Plutonia Experiment) or the free Freedoom and Hacx on a small board with an LCD, sound and a phone as the gamepad.
+**A port of [Chocolate Doom](https://www.chocolate-doom.org/) 3.1.1 (its Hexen, Heretic, Doom and Strife engines) to the ESP32-S3 microcontroller.**
+Play the original Doom from 1993, Doom II or Heretic from 1994, Hexen from 1995, Strife or both parts of Final Doom from 1996 (TNT: Evilution and The Plutonia Experiment) or the free Freedoom and Hacx on a small board with an LCD, sound and a phone as the gamepad.
 
 <img src="images/freedoom1-title.png" width="280" alt="Freedoom: Phase 1 title screen"> <img src="images/freedoom2-title.png" width="280" alt="Freedoom: Phase 2 title screen">
 
@@ -9,9 +9,9 @@ Play the original Doom from 1993, Doom II or Heretic from 1994, Hexen from 1995,
 
 ## What it does
 
-- Runs the full games Hexen, Heretic, Doom, Doom II, TNT: Evilution, The Plutonia Experiment, Freedoom (Phase 1 and Phase 2) and Hacx at the original resolution of 320x200. Hexen and Heretic reach about 34 frames per second (all games are limited to 35).
-- One project contains all nine games. You [choose the game](#choosing-the-game) when uploading the program.
-- The optional [multiloader](#multiloader) shows a menu after power-on and runs any of the nine games from the SD card, without a computer.
+- Runs the full games Hexen, Heretic, Doom, Doom II, TNT: Evilution, The Plutonia Experiment, Freedoom (Phase 1 and Phase 2), Hacx and Strife at the original resolution of 320x200. Hexen and Heretic reach about 34 frames per second (all games are limited to 35).
+- One project contains all ten games. You [choose the game](#choosing-the-game) when uploading the program.
+- The optional [multiloader](#multiloader) shows a menu after power-on and runs any of the ten games from the SD card, without a computer.
 - Runs on [two boards](#choosing-the-board): an ESP32-S3 N16R8 with separate modules or the Waveshare ESP32-S3-Touch-LCD-1.54, which has everything built in.
 - Shows the picture on an ILI9341 or ST7789 display. [Scales and rotates it](#picture-scaling-and-rotation) for displays of another size or position.
 - Plays sound effects and music through a MAX98357 amplifier or an ES8311 codec. The music comes from an emulated AdLib (OPL2) card.
@@ -54,6 +54,7 @@ In both cases also:
 - The data file from your own copy of the game: `hexen.wad` (tested with version 1.1, 20,083,672 bytes), `heretic.wad` (tested with Shadow of the Serpent Riders, 14,189,976 bytes), `doom.wad` (tested with The Ultimate Doom, 12,408,292 bytes), `doom2.wad` (tested with version 1.666, 14,943,400 bytes), `tnt.wad` (tested on a computer with version 1.9, 18,195,736 bytes) or `plutonia.wad` (tested on a computer with version 1.9, 17,420,824 bytes). The files are not part of this project.
 - For Freedoom: `freedoom1.wad` (Phase 1) or `freedoom2.wad` (Phase 2) from the free [Freedoom 0.13.0](https://github.com/freedoom/freedoom/releases/tag/v0.13.0) package. Tested on a computer. Older versions may not work.
 - For Hacx: `hacx.wad` from the free [release 1.2](https://www.doomworld.com/idgames/themes/hacx/hacx12) (tested on a computer, 19,321,722 bytes). It must be version 1.2, the standalone game. Older releases need the Doom II file and do not work here.
+- For Strife: `strife1.wad` from your own copy of the game (tested on a computer, 28,377,364 bytes). Put `voices.wad` with the recorded voices next to it (27,319,149 bytes). Without it the game works, and conversations have only text. The demo version `strife0.wad` does not work.
 
 ## Choosing the board
 
@@ -133,7 +134,7 @@ If the LED input of your module draws the backlight current directly, connect it
 Choose the display type with `LCD_DRIVER` in [`include/config.h`](include/config.h): `LCD_ILI9341` or `LCD_ST7789`. The type is built into every program, so after changing it build all games and the multiloader again:
 
 ```
-pio run -e hexen -e heretic -e doom -e doom2 -e tnt -e plutonia -e freedoom1 -e freedoom2 -e hacx -e multiloader
+pio run -e hexen -e heretic -e doom -e doom2 -e tnt -e plutonia -e freedoom1 -e freedoom2 -e hacx -e strife -e multiloader
 ```
 
 Then upload the program again and, if you use the multiloader, copy the new `.bin` files from the `sdcard/HellBox/bin` directory to `HellBox/bin` on the card.
@@ -172,7 +173,7 @@ Each button connects its GPIO to GND. No resistors are needed.
 | RIGHT | 41 | turn right | right |
 | FIRE | 40 | attack | select |
 | USE | 39 | open doors, use | back |
-| JUMP | 47 | Hexen: jump; Heretic: fly up; Doom: not used | |
+| JUMP | 47 | Hexen, Strife: jump; Heretic: fly up; Doom: not used | |
 | STRAFE | 8 | while held, left and right step sideways | |
 | WEAPON | 18 | next weapon | |
 | INV_NEXT | 17 | next inventory item; Doom: previous weapon | |
@@ -182,6 +183,7 @@ Each button connects its GPIO to GND. No resistors are needed.
 - "Doom" in the tables of this description also means the other games on its engine: Doom II, TNT: Evilution, The Plutonia Experiment, Freedoom and Hacx.
 - STRAFE + MENU shows the map.
 - In Heretic STRAFE + JUMP flies down. Flying works after using the Wings of Wrath.
+- In Strife STRAFE + JUMP shows the current mission for as long as you hold the buttons.
 - On the title screen and during the demo any button opens the menu.
 - If you do not have buttons, set `BUTTONS_ENABLED` to `false`. If you do not have one of them, set its pin to `-1`.
 
@@ -204,7 +206,7 @@ All settings are in [`include/config.h`](include/config.h). Upload the program a
 | `SOUND_DRIVER` | sound chip: `SOUND_MAX98357` or `SOUND_ES8311`, set together with the board |
 | `SOUND_VOLUME`, `MUSIC_ENABLED` | overall volume and music |
 | `MAIN_DIR` | directory on the card with all files of the program, `HellBox` by default. After changing it build all games and the multiloader again and rename the directory on the card. |
-| `HEXEN_WAD_PATH`, `HERETIC_WAD_PATH`, `DOOM_WAD_PATH`, `DOOM2_WAD_PATH`, `TNT_WAD_PATH`, `PLUTONIA_WAD_PATH`, `FREEDOOM1_WAD_PATH`, `FREEDOOM2_WAD_PATH`, `HACX_WAD_PATH` | data files on the card |
+| `HEXEN_WAD_PATH`, `HERETIC_WAD_PATH`, `DOOM_WAD_PATH`, `DOOM2_WAD_PATH`, `TNT_WAD_PATH`, `PLUTONIA_WAD_PATH`, `FREEDOOM1_WAD_PATH`, `FREEDOOM2_WAD_PATH`, `HACX_WAD_PATH`, `STRIFE_WAD_PATH` | data files on the card |
 | `LOG_MEMORY`, `LOG_CPU` | statistics in the console |
 
 Every field is described in [SOURCE.md](SOURCE.md#config-en). Do not publish `config.h` with your Wi-Fi password in it.
@@ -227,6 +229,7 @@ Every field is described in [SOURCE.md](SOURCE.md#config-en). Do not publish `co
    pio run -e freedoom1 -t upload -t monitor
    pio run -e freedoom2 -t upload -t monitor
    pio run -e hacx -t upload -t monitor
+   pio run -e strife -t upload -t monitor
    ```
 
    The first build takes longer, because PlatformIO downloads ESP-IDF.
@@ -236,7 +239,7 @@ On the first start the program copies graphics and sounds from the card to flash
 
 ### Choosing the game
 
-Each game is a separate PlatformIO environment: `hexen`, `heretic`, `doom`, `doom2`, `tnt`, `plutonia`, `freedoom1`, `freedoom2` or `hacx`. In Visual Studio Code click the environment name on the blue bar at the bottom (for example `env:hexen`) and select another one, then click **Upload**. Without a selection, `hexen` is used.
+Each game is a separate PlatformIO environment: `hexen`, `heretic`, `doom`, `doom2`, `tnt`, `plutonia`, `freedoom1`, `freedoom2`, `hacx` or `strife`. In Visual Studio Code click the environment name on the blue bar at the bottom (for example `env:hexen`) and select another one, then click **Upload**. Without a selection, `hexen` is used.
 
 - The flash holds one game at a time, so after changing the game the first start copies its data from the card again.
 - Saved games and settings are kept separately, in a directory with the name of the environment on the card, for example `doom2`.
@@ -244,16 +247,19 @@ Each game is a separate PlatformIO environment: `hexen`, `heretic`, `doom`, `doo
 - In `tnt.wad` with the size of 18,195,736 bytes the yellow key on the secret level MAP31 appears only in a network game. This is an error of that edition of the game.
 - Freedoom does not fit in flash completely. Most sounds, and in Phase 2 also some of the floor pictures, are read from the card when first needed, so the game may stutter briefly.
 - Hacx fits in flash completely when uploaded as a single game. In the multiloader most of the music, two sounds and the full screen pictures are read from the card.
+- Strife does not fit in flash completely. The voices, the portraits of the characters and the full screen pictures are read from the card, in the multiloader also some of the music and the largest sounds, so the game may stutter briefly, for example at the start of a conversation.
+- A new game in Strife starts with choosing a place for the saved game and naming the character. The program enters a name such as `PLAYER 1` by itself, so it is enough to press FIRE once more. You can change the name from the [console](#console).
+- Strife shows the text of all conversations. To hear only the voice where there is one, set `show_talk` to `0` in `HellBox/save/strife/strife.cfg` on the card. The file appears after you change any setting in the menu.
 - The engine also knows `doom1.wad` (the shareware version of Doom, set it in `DOOM_WAD_PATH`). This file has not been tested here. Set a separate directory for its saved games, because they do not fit the other games.
 
 ### Multiloader
 
-The `multiloader` environment replaces the single game with a menu of all nine games. Each game is a program file and a WAD file on the SD card, so you change the game without a computer. The menu shows only the games whose WAD files are on the card.
+The `multiloader` environment replaces the single game with a menu of all ten games. Each game is a program file and a WAD file on the SD card, so you change the game without a computer. The menu shows only the games whose WAD files are on the card.
 
 1. Build the games. Each build saves its program in the `sdcard/HellBox/bin` directory of the project, for example `sdcard/HellBox/bin/doom.bin`. All games at once (leave out the ones you do not have):
 
    ```
-   pio run -e hexen -e heretic -e doom -e doom2 -e tnt -e plutonia -e freedoom1 -e freedoom2 -e hacx
+   pio run -e hexen -e heretic -e doom -e doom2 -e tnt -e plutonia -e freedoom1 -e freedoom2 -e hacx -e strife
    ```
 2. Copy the whole `sdcard/HellBox` directory to the main directory of the SD card and put the WAD files in `HellBox/wad`. Do not change the file names. The card then looks like this:
 
@@ -295,6 +301,8 @@ In Heretic the pad has two flying buttons instead of JUMP:
 
 <img src="images/web-pad-heretic-en.png" width="700" alt="Web pad in Heretic">
 
+In Strife the pad has JUMP and next to it the MISSION button, which shows the current mission while you hold it.
+
 Doom and the other games on its engine have no jumping, flying or inventory. Their pad has a button for the previous weapon instead:
 
 <img src="images/web-pad-doom-en.png" width="700" alt="Web pad in Doom">
@@ -305,9 +313,10 @@ Doom and the other games on its engine have no jumping, flying or inventory. The
 | D-pad | movement and turning in 8 directions, moving through the menu |
 | TURN SPEED | slider from 30 to 100%: how fast a full tilt of the stick turns |
 | FIRE | attack, select in the menu |
-| USE | open doors, back in the menu |
-| JUMP | jump (only in Hexen) |
+| USE | open doors, in Strife also start a conversation, back in the menu |
+| JUMP | jump (only in Hexen and Strife) |
 | FLY up / down | fly with the Wings of Wrath (only in Heretic) |
+| MISSION | show the current mission while held (only in Strife) |
 | STRAFE | tap to switch stepping sideways on or off |
 | WEAPON | next weapon, in Doom also the previous one |
 | ITEM next / use | choose and use an inventory item (not in Doom) |
@@ -320,7 +329,7 @@ Doom and the other games on its engine have no jumping, flying or inventory. The
 - The page arranges its buttons for the running game by itself, also when the multiloader starts another game or returns to the menu. This takes a few seconds. The &#8635; button connects to the device again at once.
 - The bottom of the page shows the program version.
 - "online" means that the page is connected to the device. If the phone loses the connection, the buttons are released after one second.
-- On a computer the page also reads the keyboard: arrows, Ctrl or Enter = FIRE, Space or Backspace = USE, J = JUMP (in Heretic J = FLY up, K = FLY down), Shift (held) = STRAFE, W = WEAPON, E = ITEM next (in Doom previous weapon), Q = ITEM use, Tab = MAP, Esc = MENU.
+- On a computer the page also reads the keyboard: arrows, Ctrl or Enter = FIRE, Space or Backspace = USE, J = JUMP (in Heretic J = FLY up, K = FLY down, in Strife K = MISSION), Shift (held) = STRAFE, W = WEAPON, E = ITEM next (in Doom previous weapon), Q = ITEM use, Tab = MAP, Esc = MENU.
 
 ### WIFI tab
 
@@ -343,13 +352,14 @@ Open the serial monitor (115200 baud) in PlatformIO or run `pio device monitor`.
 | Arrows | movement and turning, moving through the menu |
 | Enter | select in the menu; in the game: use the selected item |
 | Esc | open or close the menu |
-| Backspace | back in the menu; in the game: use one of each item (Hexen) or the Tome of Power (Heretic) |
+| Backspace | back in the menu; in the game: use one of each item (Hexen) or the Tome of Power (Heretic), drop the selected item (Strife) |
 | F | attack |
 | Space | open doors, use |
-| J | jump (Hexen) or fly up (Heretic) |
-| K | fly down (Heretic) |
+| J | jump (Hexen, Strife) or fly up (Heretic) |
+| K | fly down (Heretic) or the list of keys (Strife) |
+| W, Z, Q, H | only in Strife: mission, weapons and statistics, name of the selected item, use a medical item |
 | `,` and `.` | step left and right |
-| `1` - `4` (Hexen), `1` - `7` (Heretic, Doom) | choose a weapon |
+| `1` - `4` (Hexen), `1` - `7` (Heretic, Doom), `1` - `8` (Strife) | choose a weapon |
 | `[` and `]` | choose an inventory item |
 | Tab | map |
 | Y / N | answer to the game's questions |
@@ -400,3 +410,4 @@ The lines show the frame rate and free game memory, the load of cores 0 and 1 di
 - Doom (1993) and Doom II (1994) were created by id Software. TNT: Evilution (1996) was created by TeamTNT and The Plutonia Experiment (1996) by Dario and Milo Casali; both were published by id Software. Heretic (1994) and Hexen: Beyond Heretic (1995) were created by Raven Software and published by id Software. The games, their data and names belong to their owners. This project is not affiliated with or endorsed by id Software, Raven Software or the owners of these games.
 - [Freedoom](https://freedoom.github.io/) is made by the Freedoom project contributors and is available under the BSD license. The pictures from Freedoom shown here contain its graphics: Copyright © 2001-2024 Contributors to the Freedoom project. License text: [licenses/Freedoom.txt](licenses/Freedoom.txt).
 - Hacx: Twitch 'n Kill (1997) was created by Banjo Software, and the standalone [release 1.2](https://www.doomworld.com/idgames/themes/hacx/hacx12) was prepared by Xaser and Blzut3. According to its description it can be distributed freely, but may not be used to make money. This project does not contain `hacx.wad`.
+- Strife: Quest for the Sigil (1996) was created by Rogue Entertainment and published by Velocity. The game, its data and name belong to their owners. This project is not affiliated with or endorsed by them and does not contain `strife1.wad` or `voices.wad`.

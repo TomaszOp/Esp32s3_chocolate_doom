@@ -31,6 +31,8 @@ R"JSON({
 "fly":"VOL",
 "flyUp":"monter",
 "flyDown":"descendre",
+"mission":"MISSION",
+"missionSub":"maintenir",
 "use":"UTILISER",
 "useSub":"portes, retour",
 "fire":"TIR",

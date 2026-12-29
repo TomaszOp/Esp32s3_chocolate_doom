@@ -150,19 +150,21 @@ const L=%LANGUAGE%;
 const t=(key,...values)=>(L[key]??key).replace(/\{(\d)\}/g,(m,i)=>values[i]);
 document.documentElement.lang=L.lang;
 document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
-// Uklad przyciskow zalezy od gry. W Hexenie jest skok, w Hereticu lot (skrzydla) w gore i w dol.
+// Uklad przyciskow zalezy od gry. W Hexenie jest skok, w Hereticu lot (skrzydla) w gore i w dol, a w Strife
+// skok i podglad misji, widoczny, dopoki przycisk jest trzymany.
 // Gry na silniku Dooma nie maja ani tego, ani przedmiotow. Menu gier (Multiloader) uzywa tylko galki i strzalu.
 function setGame(game){
-  const menu=game==='Multiloader',doom=!menu&&game!=='Hexen'&&game!=='Heretic',hold=document.querySelector('[data-hold]');
+  const menu=game==='Multiloader',strife=game==='Strife',doom=!menu&&!strife&&game!=='Hexen'&&game!=='Heretic',hold=document.querySelector('[data-hold]');
   const label=(el,a,b)=>el.innerHTML='<span>'+t(a)+'</span>'+(b?'<small>'+t(b)+'</small>':'');
   const show=(el,on)=>el.style.visibility=on?'':'hidden';
   document.title=game;
-  if(game==='Hexen')label($('jump'),'jump');else label($('jump'),'fly','flyUp');
+  if(game==='Hexen'||strife)label($('jump'),'jump');else label($('jump'),'fly','flyUp');
+  if(strife)label($('down'),'mission','missionSub');else label($('down'),'fly','flyDown');
   if(doom)label($('next'),'weapon','weaponPrev');else label($('next'),'item','itemNext');
   if(doom)hold.before($('next'));else $('item').before($('next'));
   hold.classList.toggle('wide',doom);
   $('item').style.display=doom?'none':'';
-  show($('jump'),!doom&&!menu);show($('down'),game==='Heretic');
+  show($('jump'),!doom&&!menu);show($('down'),game==='Heretic'||strife);
   show($('use'),!menu);show($('mid'),!menu);
 }
 setGame(document.title);

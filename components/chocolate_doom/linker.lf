@@ -5,7 +5,8 @@
 #  - zmienne silnika trafiaja do PSRAM, bo SRAM jest potrzebny dla Wi-Fi,
 #  - w SRAM zostaja tylko te zmienne, ktorych rysowanie obrazu i muzyka uzywaja bez przerwy,
 #  - tabele stanow gry (info.c) nie sa zmieniane, wiec zostaja we flash.
-#    Tabele, ktore Heretic i Doom zmieniaja, kopiuja do PSRAM port/heretic_esp.c i port/doom_esp.c.
+#    Tabele, ktore Heretic, Doom i Strife zmieniaja, kopiuja do PSRAM port/heretic_esp.c,
+#    port/doom_esp.c i port/strife_esp.c.
 
 [sections:engine_data]
 entries:

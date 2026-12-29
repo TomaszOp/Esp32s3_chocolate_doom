@@ -3,10 +3,10 @@
  * @brief Replaces the text screen library of the engine (textscreen). \n
  *        Zastępuje bibliotekę ekranu tekstowego silnika (textscreen).
  *
- * Heretic shows a PC text screen while starting. Here TXT_Init() reports that there is no such
+ * Heretic and Strife can show a PC text screen while starting. Here TXT_Init() reports that there is no such
  * screen, the game skips it, and the title picture with the progress bar is shown instead (main.c).
  *
- * Heretic pokazuje przy starcie ekran tekstowy PC. Tutaj TXT_Init() zgłasza, że takiego ekranu nie
+ * Heretic i Strife mogą pokazać przy starcie ekran tekstowy PC. Tutaj TXT_Init() zgłasza, że takiego ekranu nie
  * ma, więc gra go pomija, a zamiast niego widać obraz tytułowy z paskiem postępu (main.c).
  */
 
@@ -14,10 +14,13 @@
 
 #include <stddef.h>
 
-/// @brief Text screen colors used by Heretic. \n
-/// Kolory ekranu tekstowego używane przez Heretica.
+/// @brief Text screen colors used by Heretic and Strife. \n
+/// Kolory ekranu tekstowego używane przez Heretica i Strife.
 enum
 {
+    /// @brief Black. \n
+    /// Czarny.
+    TXT_COLOR_BLACK,
     /// @brief Blue. \n
     /// Niebieski.
     TXT_COLOR_BLUE,

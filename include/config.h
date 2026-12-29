@@ -467,6 +467,20 @@
 /// Program gry Hacx na karcie, używany tylko przez multiloader.
 #define HACX_BIN_PATH       SD_BIN_DIR "/hacx.bin"
 
+/// @brief Strife data file on the card. Keep the original file name here too. The recorded voices are in
+/// a second file, voices.wad, in the same directory. The game also works without it. \n
+/// Plik z danymi gry Strife na karcie. Tu też zostaw oryginalną nazwę pliku. Nagrane głosy są w drugim
+/// pliku, voices.wad, w tym samym katalogu. Gra działa też bez niego.
+#define STRIFE_WAD_PATH     SD_WAD_DIR "/strife1.wad"
+
+/// @brief Directory for the saved games and settings of Strife. \n
+/// Katalog na zapisy gry i ustawienia Strife.
+#define STRIFE_SAVE_DIR     SD_SAVE_DIR "/strife"
+
+/// @brief Strife program on the card, used only by the multiloader. \n
+/// Program gry Strife na karcie, używany tylko przez multiloader.
+#define STRIFE_BIN_PATH     SD_BIN_DIR "/strife.bin"
+
 // ---------- Sound (I2S) / Dźwięk (I2S) ----------
 
 // Sound chips for SOUND_DRIVER. / Układy dźwięku dla SOUND_DRIVER.
@@ -548,7 +562,9 @@
 #define BTN_PIN_USE         39      ///< Open doors; in the menu: back. \n
                                     ///< Otwieranie drzwi, w menu: cofnij.
 #define BTN_PIN_JUMP        47      ///< Jump. In Heretic: fly up, together with STRAFE: fly down. \n
-                                    ///< Skok. W Hereticu: lot w górę, razem ze STRAFE: w dół.
+                                    ///< In Strife together with STRAFE: current mission. \n
+                                    ///< Skok. W Hereticu: lot w górę, razem ze STRAFE: w dół. \n
+                                    ///< W Strife razem ze STRAFE: bieżąca misja.
 #define BTN_PIN_STRAFE      8       ///< While held, left/right step sideways. \n
                                     ///< Trzymany: lewo/prawo to krok w bok.
 #define BTN_PIN_WEAPON      18      ///< Next weapon. \n

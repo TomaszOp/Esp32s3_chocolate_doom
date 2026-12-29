@@ -31,6 +31,8 @@ R"JSON({
 "fly":"LET",
 "flyUp":"nahoru",
 "flyDown":"dolů",
+"mission":"MISE",
+"missionSub":"podržet",
 "use":"POUŽÍT",
 "useSub":"dveře, zpět",
 "fire":"PALBA",

@@ -18,8 +18,8 @@
  * @brief Reads the title picture and its palette. \n
  *        Wczytuje obraz tytułowy i jego paletę.
  *
- * Hexen and Heretic keep the picture as raw pixels, Doom in its column format. \n
- * Hexen i Heretic trzymają obraz jako same piksele, a Doom w swoim formacie kolumnowym.
+ * Hexen and Heretic keep the picture as raw pixels, Doom in its column format, also used by Strife. \n
+ * Hexen i Heretic trzymają obraz jako same piksele, a Doom w swoim formacie kolumnowym, którego używa też Strife.
  *
  * @param[in] wad      Open WAD file. \n
  *                     Otwarty plik WAD.

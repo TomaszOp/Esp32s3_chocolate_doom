@@ -31,6 +31,8 @@ R"JSON({
 "fly":"VOLAR",
 "flyUp":"subir",
 "flyDown":"bajar",
+"mission":"MISIÓN",
+"missionSub":"mantener",
 "use":"USAR",
 "useSub":"puertas, atrás",
 "fire":"FUEGO",

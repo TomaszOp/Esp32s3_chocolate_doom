@@ -1,7 +1,7 @@
 /**
  * @file
- * @brief Hexen, Heretic, Doom and other games on the ESP32-S3: hardware startup and start of the game. \n
- *        Hexen, Heretic, Doom i inne gry na ESP32-S3: uruchomienie sprzętu i start gry.
+ * @brief Hexen, Heretic, Doom, Strife and other games on the ESP32-S3: hardware startup and start of the game. \n
+ *        Hexen, Heretic, Doom, Strife i inne gry na ESP32-S3: uruchomienie sprzętu i start gry.
  */
 
 #include <errno.h>
@@ -42,6 +42,8 @@
 #define WAD_PATH        FREEDOOM2_WAD_PATH
 #elif defined(GAME_HACX)
 #define WAD_PATH        HACX_WAD_PATH
+#elif defined(GAME_STRIFE)
+#define WAD_PATH        STRIFE_WAD_PATH
 #elif defined(GAME_DOOM)
 #define WAD_PATH        DOOM_WAD_PATH
 #else
@@ -64,6 +66,8 @@
 #define SAVE_DIR        FREEDOOM2_SAVE_DIR
 #elif defined(GAME_HACX)
 #define SAVE_DIR        HACX_SAVE_DIR
+#elif defined(GAME_STRIFE)
+#define SAVE_DIR        STRIFE_SAVE_DIR
 #elif defined(GAME_DOOM)
 #define SAVE_DIR        DOOM_SAVE_DIR
 #else

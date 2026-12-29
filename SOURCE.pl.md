@@ -1,4 +1,4 @@
-# Hexen, Heretic, Doom i inne gry na ESP32-S3: opis techniczny
+# Hexen, Heretic, Doom, Strife i inne gry na ESP32-S3: opis techniczny
 
 [English](SOURCE.md) | **Polski** | Co umożliwia program i jak go używać: [README.pl.md](README.pl.md)
 
@@ -6,9 +6,9 @@ Spis treści: [Podstawy](#podstawy) · [Zmiany](#pl-changes) · [Gry](#gry-w-jed
 
 ## Podstawy
 
-- Silnik: Chocolate Doom 3.1.1, tylko części potrzebne dla silników gier Hexen, Heretic i Doom.
+- Silnik: Chocolate Doom 3.1.1, tylko części potrzebne dla silników gier Hexen, Heretic, Doom i Strife.
 - Framework: ESP-IDF 6.1.1 przez PlatformIO (`platformio/espressif32@9.0.0`), bez Arduino.
-- **Źródła silnika nie są zmienione.** Tylko Freedoom i Hacx są kompilowane ze zmienioną kopią jednego pliku, patrz [Gry](#gry-w-jednym-projekcie). Pliki zależne od komputera PC i biblioteki SDL2 zastępują nowe, z katalogu `components/chocolate_doom/port`.
+- **Źródła silnika nie są zmienione.** Tylko Freedoom, Hacx i Strife są kompilowane ze zmienioną kopią jednego pliku, patrz [Gry](#gry-w-jednym-projekcie). Pliki zależne od komputera PC i biblioteki SDL2 zastępują nowe, z katalogu `components/chocolate_doom/port`.
 - Silnik rozmawia ze sprzętem tylko przez funkcje z `game_port.h`. Funkcje zaczynające się od `port_` dostarcza program z katalogu `src`, a od `game_` silnik.
 
 ```
@@ -30,16 +30,16 @@ przyciski, strona WWW, konsola
 
 | Obszar | Chocolate Doom na PC | Ten port |
 |---|---|---|
-| Obraz | Okno SDL2 ze skalowaniem | Klatka 320x200 jest kopiowana i wysyłana przez SPI i DMA w osobnym zadaniu. Bez skalowania: nad i pod obrazem jest po 20 czarnych linii. |
+| Obraz | Okno SDL2 ze skalowaniem | Klatka 320x200 jest kopiowana i wysyłana przez SPI i DMA w osobnym zadaniu. Przy `LCD_SCALING` 0 obraz nie jest skalowany, a nad i pod nim jest po 20 czarnych linii. Przy 1 jest skalowany do `LCD_PICTURE_WIDTH` x `LCD_PICTURE_HEIGHT`. |
 | Efekty dźwiękowe | SDL2_mixer | Własny mikser z 16 kanałami, mono, 22 050 Hz, wyjście przez I2S. |
 | Muzyka | Dokładny emulator OPL3 (Nuked) | Szybszy emulator DBOPL (OPL2). Nuked zająłby cały rdzeń. Odtwarzacz utworów z silnika jest niezmieniony. |
 | Tymczasowe pliki muzyki | Pliki na dysku | Trzymane w pamięci. CMake podmienia odtwarzaczowi funkcje plikowe. |
-| Plik WAD | Czytany z dysku | Duszki, tekstury, podłogi, dźwięki i inne często używane dane są raz kopiowane do flash i czytane wprost stamtąd. Reszta jest czytana z karty SD. Freedoom nie mieści się w całości, więc większość jego dźwięków zostaje na karcie. |
+| Plik WAD | Czytany z dysku | Duszki, tekstury, podłogi, dźwięki i inne często używane dane są raz kopiowane do flash i czytane wprost stamtąd. Reszta jest czytana z karty SD. Freedoom nie mieści się w całości, więc większość jego dźwięków zostaje na karcie. W Strife zostają na niej głosy i portrety. |
 | Wejście | Klawiatura, mysz, pad | Przyciski i pad WWW udają joystick, który menu każdej gry w pełni obsługuje. Znaki z konsoli są zamieniane na klawisze. |
 | Ustawienia | Zapis przy wyjściu z gry | Także 1,5 sekundy po zmianie w menu, bo płytkę zwykle po prostu się wyłącza. |
 | Pamięć silnika | Przydzielana przez system | Jeden duży blok w PSRAM. Większość zmiennych silnika też jest w PSRAM, a kod rysujący obraz w szybkim wewnętrznym RAM-ie. |
 | Wyjście i błędy | Powrót do systemu | Wyjście z gry restartuje płytkę. Po błędzie komunikat powtarza się w konsoli. |
-| Ekrany tekstowe Heretica na początku oraz Heretica i Dooma na końcu | Tryb tekstowy PC | Pominięte. Na początku widać obraz tytułowy z paskiem postępu. |
+| Ekrany tekstowe Heretica na początku oraz Heretica, Dooma i Strife na końcu | Tryb tekstowy PC | Pominięte. Na początku widać obraz tytułowy z paskiem postępu. |
 | Gra sieciowa, ekran startowy Hexena 640x480, mysz, zrzuty ekranu PNG | Dostępne | Pominięte. |
 
 Jak działa podmiana bez zmieniania silnika:
@@ -51,20 +51,21 @@ Jak działa podmiana bez zmieniania silnika:
 
 ## Gry w jednym projekcie
 
-Projekt zawiera dziewięć gier na trzech silnikach. Grę wybiera się przy budowaniu programu. Każde środowisko PlatformIO (`hexen`, `heretic`, `doom`, `doom2`, `tnt`, `plutonia`, `freedoom1`, `freedoom2`, `hacx`) przekazuje swoją nazwę do CMake w zmiennej `GAME`.
+Projekt zawiera dziesięć gier na czterech silnikach. Grę wybiera się przy budowaniu programu. Każde środowisko PlatformIO (`hexen`, `heretic`, `doom`, `doom2`, `tnt`, `plutonia`, `freedoom1`, `freedoom2`, `hacx`, `strife`) przekazuje swoją nazwę do CMake w zmiennej `GAME`.
 
 | Element | Jak zależy od gry |
 |---|---|
-| Silnik | `components/chocolate_doom/CMakeLists.txt` kompiluje wspólne pliki Chocolate Doom i katalog `src/hexen`, `src/heretic` albo `src/doom`. Doom II, TNT, Plutonia, Freedoom i Hacx używają silnika `src/doom`. |
+| Silnik | `components/chocolate_doom/CMakeLists.txt` kompiluje wspólne pliki Chocolate Doom i katalog `src/hexen`, `src/heretic`, `src/doom` albo `src/strife`. Doom II, TNT, Plutonia, Freedoom i Hacx używają silnika `src/doom`. |
 | Freedoom | Jego poziomy są większe, niż pozwala oryginalny Doom. `CMakeLists.txt` kompiluje kopię `r_plane.c` z `MAXVISPLANES` podniesionym ze 128 do 384, a `doom_esp.c` wyłącza limit rozmiaru zapisu gry. |
 | Hacx | Zmiany względem Dooma II są w lumpie `DEHACKED` w pliku WAD. Silnik wczytuje go sam, gdy plik nazywa się `hacx.wad`, i zmienia tabele skopiowane do PSRAM. Hacx dostaje te same wyższe limity co Freedoom, bo zapisy MAP08 i MAP12 mogą przekroczyć limit Dooma, a płaszczyzn bywa do 120 na 128. |
-| `GAME_HEXEN`, `GAME_HERETIC`, `GAME_DOOM` | Definiuje je główny `CMakeLists.txt`, są widoczne w całym programie. Doom II ma jednocześnie `GAME_DOOM` i `GAME_DOOM2`, a podobnie TNT, Plutonia, Freedoom i Hacx, na przykład `GAME_DOOM` i `GAME_TNT`. |
+| Strife | Płaszczyzn bywa do 169 na 200, więc też dostaje limit 384. Silnik zwalnia skrypty rozmów przez `Z_Free()`, także te czytane z flash, a obrazów przejścia między ekranami nie zwalnia nigdy. `CMakeLists.txt` podmienia te wywołania na funkcje z `strife_esp.c`, bez zmieniania silnika. Plik `voices.wad` silnik wczytuje sam z katalogu pliku `strife1.wad` i zawsze czyta go z karty. |
+| `GAME_HEXEN`, `GAME_HERETIC`, `GAME_DOOM`, `GAME_STRIFE` | Definiuje je główny `CMakeLists.txt`, są widoczne w całym programie. Doom II ma jednocześnie `GAME_DOOM` i `GAME_DOOM2`, a podobnie TNT, Plutonia, Freedoom i Hacx, na przykład `GAME_DOOM` i `GAME_TNT`. |
 | `GAME_NAME` | Nazwa gry w `game_port.h`, używana w logu i na stronie WWW. |
 | Dane i zapisy | Osobne pliki i katalogi na karcie, ustawiane w `config.h`. Kopia we flash należy do gry uruchomionej jako ostatnia. |
-| Przyciski | Przycisk 6 to skok w Hexenie i lot w górę w Hereticu. Przycisk 12, lot w dół, jest tylko w Hereticu. W grach na silniku Dooma przycisk 9 to poprzednia broń, a przyciski 6 i 10 są nieużywane. |
-| Obraz tytułowy | W Hexenie i Hereticu same piksele, w grach na silniku Dooma format kolumnowy. `title.c` czyta oba. |
-| Dźwięki | Lumpy z dźwiękami gier na silniku Dooma mają przedrostek `ds`, patrz `i_sound_esp.c`. |
-| `heretic_esp.c`, `doom_esp.c` | Kompilowane tylko dla danego silnika. Silnik zmienia niektóre tabele (`mobjinfo`, w Doomie także `states`), więc są kopiowane z flash do PSRAM. |
+| Przyciski | Przycisk 6 to skok w Hexenie i Strife oraz lot w górę w Hereticu. Przycisk 12 to lot w dół w Hereticu i bieżąca misja w Strife. Strife czyta misję i przedmioty tylko z klawiatury, więc `i_input_esp.c` zamienia te przyciski na klawisze. Wpisuje też nazwę postaci, bez której nowa gra się nie zaczyna. W grach na silniku Dooma przycisk 9 to poprzednia broń, a przyciski 6 i 10 są nieużywane. |
+| Obraz tytułowy | W Hexenie i Hereticu same piksele, w Strife i grach na silniku Dooma format kolumnowy. `title.c` czyta oba. |
+| Dźwięki | Lumpy z dźwiękami Strife i gier na silniku Dooma mają przedrostek `ds`, patrz `i_sound_esp.c`. |
+| `heretic_esp.c`, `doom_esp.c`, `strife_esp.c` | Kompilowane tylko dla danego silnika. Silnik zmienia niektóre tabele (`mobjinfo`, w Doomie i Strife także `states`), więc są kopiowane z flash do PSRAM. |
 
 Pozostałe moduły, czyli ekran, dźwięk, karta SD i Wi-Fi, są takie same we wszystkich grach.
 
@@ -72,7 +73,7 @@ Pozostałe moduły, czyli ekran, dźwięk, karta SD i Wi-Fi, są takie same we w
 
 ## Multiloader (menu gier)
 
-Środowisko `multiloader` buduje menu (`menu.c`) zamiast gry. Używa tych samych modułów ekranu, karty, przycisków i Wi-Fi, ale nie ma silnika gry ani dźwięku. Zamiast nazwy gry zdefiniowane jest `GAME_MULTILOADER`. Menu zna wszystkie dziewięć gier (tabela `games` w `menu.c`) i pokazuje te, których pliki WAD są na karcie.
+Środowisko `multiloader` buduje menu (`menu.c`) zamiast gry. Używa tych samych modułów ekranu, karty, przycisków i Wi-Fi, ale nie ma silnika gry ani dźwięku. Zamiast nazwy gry zdefiniowane jest `GAME_MULTILOADER`. Menu zna wszystkie dziesięć gier (tabela `games` w `menu.c`) i pokazuje te, których pliki WAD są na karcie.
 
 | Partycja flash (`partitions_multi.csv`) | Rozmiar | Zawartość |
 |---|---|---|
@@ -107,7 +108,7 @@ Pozostałe moduły, czyli ekran, dźwięk, karta SD i Wi-Fi, są takie same we w
 | Wi-Fi | `wifi.c` | Sieć domowa, własna sieć, ustawienia zapisane w NVS. |
 | Serwer WWW | `webpad.c`, `web/index.html`, `language.c`, `lang` | Strona z padem i ustawieniami Wi-Fi, języki strony. |
 | Ustawienia gry | `i_settings_esp.c` | Samoczynny zapis ustawień z menu na karcie. |
-| System | `i_system_esp.c`, `net_esp.c`, `heretic_esp.c`, `doom_esp.c` | Pamięć gry, wyjście, błędy, wyłączona gra sieciowa. |
+| System | `i_system_esp.c`, `net_esp.c`, `heretic_esp.c`, `doom_esp.c`, `strife_esp.c` | Pamięć gry, wyjście, błędy, wyłączona gra sieciowa. |
 | Diagnostyka | `cpuload.c`, `memlog.c` | Obciążenie rdzeni i pamięć w konsoli. |
 | Konfiguracja | `include/config.h` | Wszystkie ustawienia płytki i programu. |
 | Silnik gry | `chocolate-doom-chocolate-doom-3.1.1` | Zasady gier, poziomy, rysowanie, menu. |
@@ -172,7 +173,7 @@ W wewnętrznym RAM-ie są: bufor obrazu, bufory DMA, stosy zadań i zmienne uży
 
 | Plik | Zawartość |
 |---|---|
-| `main.c` | Hexen, Heretic, Doom i inne gry na ESP32-S3: uruchomienie sprzętu i start gry. |
+| `main.c` | Hexen, Heretic, Doom, Strife i inne gry na ESP32-S3: uruchomienie sprzętu i start gry. |
 | `audio.c`, `audio.h` | Zadania, które miksują dźwięk z muzyką i wysyłają je do wzmacniacza lub kodeka (rdzeń 1). |
 | `es8311.c`, `es8311.h` | Konfiguracja kodeka ES8311, tylko dla płytek, które go mają. |
 | `buttons.c`, `buttons.h` | Odczyt fizycznych przycisków z eliminacją drgań styków. |
@@ -202,8 +203,8 @@ W wewnętrznym RAM-ie są: bufor obrazu, bufory DMA, stosy zadań i zmienne uży
 
 | Plik | Zawartość |
 |---|---|
-| `game_port.h` | Granica między silnikiem gry (Hexen, Heretic albo Doom) a sprzętem. |
-| `doom_esp.c`, `doom_esp.h` | Części potrzebne tylko grom na silniku Dooma. Dla Hexena i Heretica niekompilowane. |
+| `game_port.h` | Granica między silnikiem gry (Hexen, Heretic, Doom albo Strife) a sprzętem. |
+| `doom_esp.c`, `doom_esp.h` | Części potrzebne tylko grom na silniku Dooma. Dla Hexena, Heretica i Strife niekompilowane. |
 | `file_read.c` | Szybki odczyt z karty SD do dowolnej pamięci. Używają go gry i program multiloader. |
 | `heretic_esp.c`, `heretic_esp.h` | Części potrzebne tylko Hereticowi. Dla innych gier niekompilowane. |
 | `i_input_esp.c`, `i_input_esp.h` | Przyciski i klawiatura terminala. Zamiennik i_input.c i i_joystick.c silnika. |
@@ -214,6 +215,7 @@ W wewnętrznym RAM-ie są: bufor obrazu, bufory DMA, stosy zadań i zmienne uży
 | `i_video_esp.c` | Obraz. Zamiennik i_video.c i i_videohr.c silnika. |
 | `net_esp.c` | Wyłączona gra sieciowa. Zamiennik net_sdl.c i net_gui.c silnika. |
 | `opl_esp.c` | Układ OPL2 emulowany przez DBOPL. Zamiennik opl/opl.c i opl/opl_sdl.c. |
+| `strife_esp.c`, `strife_esp.h` | Części potrzebne tylko grze Strife. Dla innych gier niekompilowane. |
 | `w_file_esp.c` | Plik WAD na karcie SD i lumpy w pamięci flash. Zamiennik w_file_stdc.c. |
 
 ### `components/chocolate_doom/shim`: zamienniki nagłówków SDL2 i ekranu tekstowego
@@ -305,6 +307,7 @@ Sterownik musi przyjmować kolory 16-bitowe (RGB565). ILI9488 po SPI przyjmuje t
 | `WIFI_COUNTRY` | `"PL"` | Kod kraju, decyduje o dozwolonych kanałach radia (w Polsce 1-13). To nie jest język strony, ten ustawia WEB_LANGUAGE. |
 | `WEB_LANGUAGE` | `EN` | Język strony z padem i ustawieniami Wi-Fi oraz menu programu multiloader, bez cudzysłowu: PL (polski), EN (angielski), ES (hiszpański), CS (czeski), FR (francuski), DE (niemiecki), RU (rosyjski). Każdy język to jeden plik w src/lang. W PL.h jest opis, jak dodać następny. |
 | `WEB_PAD_ANALOG` | `true` | `true` = analogowa gałka na stronie: lekkie wychylenie obraca powoli, pełne szybko; `false` = każde wychylenie obraca tak samo szybko. Suwak czułości obrotu działa w obu przypadkach. |
+| `MULTILOADER_QR_CARD` | `true` | true = multiloader zaczyna od karty z kodem QR adresu pada; false = zaczyna od gier. Wymaga `WIFI_ENABLED` true. |
 
 #### Diagnostyka
 
@@ -354,6 +357,9 @@ Sterownik musi przyjmować kolory 16-bitowe (RGB565). ILI9488 po SPI przyjmuje t
 | `HACX_WAD_PATH` | `SD_WAD_DIR "/hacx.wad"` | Plik z danymi gry Hacx na karcie, wersja 1.2. Tu też zostaw oryginalną nazwę pliku. |
 | `HACX_SAVE_DIR` | `SD_SAVE_DIR "/hacx"` | Katalog na zapisy gry i ustawienia Hacx. |
 | `HACX_BIN_PATH` | `SD_BIN_DIR "/hacx.bin"` | Program gry Hacx na karcie, używany tylko przez multiloader. |
+| `STRIFE_WAD_PATH` | `SD_WAD_DIR "/strife1.wad"` | Plik z danymi gry Strife na karcie. Tu też zostaw oryginalną nazwę pliku. Nagrane głosy są w pliku `voices.wad` w tym samym katalogu. Gra działa też bez niego. |
+| `STRIFE_SAVE_DIR` | `SD_SAVE_DIR "/strife"` | Katalog na zapisy gry i ustawienia Strife. |
+| `STRIFE_BIN_PATH` | `SD_BIN_DIR "/strife.bin"` | Program gry Strife na karcie, używany tylko przez multiloader. |
 
 #### Dźwięk (I2S)
 
@@ -377,7 +383,7 @@ Sterownik musi przyjmować kolory 16-bitowe (RGB565). ILI9488 po SPI przyjmuje t
 | `BTN_PIN_RIGHT` | `41` | Obrót w prawo. |
 | `BTN_PIN_FIRE` | `40` | Strzał, w menu: wybór. |
 | `BTN_PIN_USE` | `39` | Otwieranie drzwi, w menu: cofnij. |
-| `BTN_PIN_JUMP` | `47` | Skok. W Hereticu: lot w górę, razem ze STRAFE: w dół. |
+| `BTN_PIN_JUMP` | `47` | Skok. W Hereticu: lot w górę, razem ze STRAFE: w dół. W Strife razem ze STRAFE: bieżąca misja. |
 | `BTN_PIN_STRAFE` | `8` | Trzymany: lewo/prawo to krok w bok. |
 | `BTN_PIN_WEAPON` | `18` | Następna broń. |
 | `BTN_PIN_INV_NEXT` | `17` | Następny przedmiot. W Doomie: poprzednia broń. |
@@ -404,4 +410,4 @@ Strona powtarza wciśnięte przyciski co 250 ms. Gdy przez sekundę nic nie przy
 - **Nowy plik źródłowy w `src`:** dopisz go do `src/CMakeLists.txt`.
 - **Ustawienia ESP-IDF:** zmieniaj `sdkconfig.defaults`, a nie pliki takie jak `sdkconfig.hexen` czy `sdkconfig.doom2`, które powstają automatycznie.
 - **Dokumentacja kodu:** uruchom `doxygen` w katalogu projektu i otwórz `docs/html/index.html`. Opisy w kodzie są po angielsku i po polsku.
-- **Kompilacja:** `pio run -e doom`. **Wgranie i monitor:** `pio run -e doom -t upload -t monitor`. Pozostałe gry to `hexen`, `heretic`, `doom2`, `tnt`, `plutonia`, `freedoom1`, `freedoom2` i `hacx`, a menu to `multiloader`.
+- **Kompilacja:** `pio run -e doom`. **Wgranie i monitor:** `pio run -e doom -t upload -t monitor`. Pozostałe gry to `hexen`, `heretic`, `doom2`, `tnt`, `plutonia`, `freedoom1`, `freedoom2`, `hacx` i `strife`, a menu to `multiloader`.

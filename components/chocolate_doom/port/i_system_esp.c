@@ -17,6 +17,8 @@
 #include "heretic_esp.h"
 #elif defined(GAME_DOOM)
 #include "doom_esp.h"
+#elif defined(GAME_STRIFE)
+#include "strife_esp.h"
 #endif
 #include "i_system.h"
 #include "m_argv.h"
@@ -70,6 +72,8 @@ void game_run(const char *wad_path, const char *data_dir)
     heretic_init();
 #elif defined(GAME_DOOM)
     doom_init();
+#elif defined(GAME_STRIFE)
+    strife_init();
 #endif
     D_DoomMain();
 }

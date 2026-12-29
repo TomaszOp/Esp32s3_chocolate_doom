@@ -1,4 +1,4 @@
-# Silnik gry (Hexen, Heretic albo Doom) z niezmienionych zrodel chocolate-doom 3.1.1.
+# Silnik gry (Hexen, Heretic, Doom albo Strife) z niezmienionych zrodel chocolate-doom 3.1.1.
 # Gre wybiera srodowisko w platformio.ini, przekazujac zmienna GAME.
 # Pliki zalezne od SDL sa zastapione przez katalogi port/ i shim/.
 
@@ -53,6 +53,15 @@ set(doom_FILES
     r_draw r_main r_plane r_segs r_sky r_things s_sound sounds st_lib st_stuff
     statdump wi_stuff)
 
+set(strife_FILES
+    am_map d_items d_main d_net deh_ammo deh_cheat deh_frame deh_misc deh_ptr
+    deh_sound deh_strife deh_thing deh_weapon doomdef doomstat dstrings
+    f_finale f_wipe g_game hu_lib hu_stuff info m_menu m_random m_saves
+    p_ceilng p_dialog p_doors p_enemy p_floor p_inter p_lights p_map p_maputl
+    p_mobj p_plats p_pspr p_saveg p_setup p_sight p_spec p_switch p_telept
+    p_tick p_user r_bsp r_data r_draw r_main r_plane r_segs r_sky r_things
+    s_sound sounds st_lib st_stuff wi_stuff)
+
 if(NOT DEFINED ${GAME_ENGINE}_FILES)
     message(FATAL_ERROR "Unknown game '${GAME}', see platformio.ini")
 endif()
@@ -71,16 +80,16 @@ foreach(name ${${GAME_ENGINE}_FILES})
 endforeach()
 
 # Niektore widoki we Freedoom maja wiecej plaszczyzn podlog i sufitow, niz pozwala oryginalny Doom, i gra
-# konczylaby sie bledem "no more visplanes". W Hacx jest ich do 120 na 128, wiec tez dostaje zapas.
-# Zrodla zostaja niezmienione, wyzszy limit dostaje kopia pliku.
-if(GAME MATCHES "^(freedoom1|freedoom2|hacx)$")
-    file(READ "${ENGINE}/doom/r_plane.c" R_PLANE)
-    string(REGEX REPLACE "(#define MAXVISPLANES[ \t]+)128" "\\1384" R_PLANE_COPY "${R_PLANE}")
+# konczylaby sie bledem "no more visplanes". W Hacx jest ich do 120 na 128, a w Strife do 169 na 200, wiec
+# te gry tez dostaja zapas. Zrodla zostaja niezmienione, wyzszy limit dostaje kopia pliku.
+if(GAME MATCHES "^(freedoom1|freedoom2|hacx|strife)$")
+    file(READ "${ENGINE}/${GAME_ENGINE}/r_plane.c" R_PLANE)
+    string(REGEX REPLACE "(#define MAXVISPLANES[ \t]+)[0-9]+" "\\1384" R_PLANE_COPY "${R_PLANE}")
     if(R_PLANE_COPY STREQUAL R_PLANE)
         message(FATAL_ERROR "MAXVISPLANES not found in r_plane.c")
     endif()
     file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/more_visplanes/r_plane.c" "${R_PLANE_COPY}")
-    list(REMOVE_ITEM SOURCES "${ENGINE}/doom/r_plane.c")
+    list(REMOVE_ITEM SOURCES "${ENGINE}/${GAME_ENGINE}/r_plane.c")
     list(APPEND SOURCES "${CMAKE_CURRENT_BINARY_DIR}/more_visplanes/r_plane.c")
 endif()
 if(NOT GAME_ENGINE STREQUAL "hexen")
@@ -103,12 +112,20 @@ target_compile_options(${COMPONENT_LIB} PRIVATE -O2 -w)
 set_source_files_properties("${ENGINE}/i_oplmusic.c" "${ENGINE}/midifile.c" PROPERTIES COMPILE_DEFINITIONS
     "M_TempFile=Music_TempFile;M_WriteFile=Music_WriteFile;M_fopen=Music_fopen;M_remove=Music_remove;I_Realloc=Music_Realloc")
 
-# Heretic i Doom zmieniaja niektore tabele, patrz port/heretic_esp.c i port/doom_esp.c.
+# Heretic, Doom i Strife zmieniaja niektore tabele, patrz port/heretic_esp.c, port/doom_esp.c i
+# port/strife_esp.c.
 if(GAME_ENGINE STREQUAL "heretic")
     set_source_files_properties("${ENGINE}/heretic/info.c" PROPERTIES COMPILE_DEFINITIONS "mobjinfo=mobjinfo_flash")
-elseif(GAME_ENGINE STREQUAL "doom")
-    set_source_files_properties("${ENGINE}/doom/info.c" PROPERTIES COMPILE_DEFINITIONS
+elseif(GAME_ENGINE MATCHES "^(doom|strife)$")
+    set_source_files_properties("${ENGINE}/${GAME_ENGINE}/info.c" PROPERTIES COMPILE_DEFINITIONS
         "states=states_flash;mobjinfo=mobjinfo_flash")
+endif()
+if(GAME_ENGINE STREQUAL "strife")
+    # Skrypty rozmow moga lezec we flash, wiec nie wolno ich zwalniac przez Z_Free().
+    set_source_files_properties("${ENGINE}/strife/p_dialog.c" PROPERTIES COMPILE_DEFINITIONS "Z_Free=Strife_FreeLump")
+    # Silnik nie zwalnia obrazow przejscia miedzy ekranami. Na PC to nie szkodzi, tu po kilkunastu
+    # przejsciach zabrakloby pamieci.
+    set_source_files_properties("${ENGINE}/strife/f_wipe.c" PROPERTIES COMPILE_DEFINITIONS "Z_Malloc=Strife_WipeMalloc")
 endif()
 
 # Podmiana W_AddFile, patrz port/w_file_esp.c.

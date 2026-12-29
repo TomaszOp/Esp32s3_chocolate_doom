@@ -32,9 +32,11 @@ typedef struct
     /// @brief Number of samples. \n
     /// Liczba próbek.
     uint32_t length;
-    /// @brief Current position, 16.16 fixed point. \n
-    /// Bieżące położenie, liczba stałoprzecinkowa 16.16.
-    uint32_t position;
+    /// @brief Current position, 48.16 fixed point. Recorded voices in Strife are longer than 65535
+    /// samples. \n
+    /// Bieżące położenie, liczba stałoprzecinkowa 48.16. Nagrane głosy w Strife są dłuższe niż 65535
+    /// próbek.
+    uint64_t position;
     /// @brief Position change per output sample, 16.16 fixed point. \n
     /// Zmiana położenia na jedną próbkę wyjściową, liczba stałoprzecinkowa 16.16.
     uint32_t step;
@@ -183,8 +185,8 @@ int I_StartSound(sfxinfo_t *sfxinfo, int channel, int vol, int sep, int pitch)
     rate = data[2] | data[3] << 8;
     length = data[4] | data[5] << 8 | data[6] << 16 | (uint32_t) data[7] << 24;
 
-    // Te same warunki co w i_sdlsound.c. Dlugosc musi sie miescic w pozycji 16.16.
-    if (data[0] != 3 || data[1] != 0 || length > size - 8 || length <= 48 || length > 65535)
+    // Te same warunki co w i_sdlsound.c.
+    if (data[0] != 3 || data[1] != 0 || length > size - 8 || length <= 48)
     {
         W_ReleaseLumpNum(lump);
         return -1;
@@ -271,8 +273,8 @@ int I_GetSfxLumpNum(sfxinfo_t *sfxinfo)
     {
         sfxinfo = sfxinfo->link;
     }
-#ifdef GAME_DOOM
-    // W Doomie nazwy lumpow z dzwiekami zaczynaja sie od "ds".
+#if defined(GAME_DOOM) || defined(GAME_STRIFE)
+    // W Doomie i Strife nazwy lumpow z dzwiekami zaczynaja sie od "ds".
     char name[9];
 
     M_snprintf(name, sizeof(name), "ds%s", sfxinfo->name);

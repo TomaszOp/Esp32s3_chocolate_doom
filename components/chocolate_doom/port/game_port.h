@@ -1,7 +1,7 @@
 /**
  * @file
- * @brief Boundary between the game engine (Hexen, Heretic or Doom) and the hardware. \n
- *        Granica między silnikiem gry (Hexen, Heretic albo Doom) a sprzętem.
+ * @brief Boundary between the game engine (Hexen, Heretic, Doom or Strife) and the hardware. \n
+ *        Granica między silnikiem gry (Hexen, Heretic, Doom albo Strife) a sprzętem.
  *
  * The functions whose names start with port are provided by the program (src directory), those
  * starting with game by the engine.
@@ -16,7 +16,7 @@
 #include <stdint.h>
 
 #if !defined(GAME_HEXEN) && !defined(GAME_HERETIC) && !defined(GAME_DOOM) \
-    && !defined(GAME_MULTILOADER)
+    && !defined(GAME_STRIFE) && !defined(GAME_MULTILOADER)
 #error "The game is not set, see CMakeLists.txt in the project directory"
 #endif
 
@@ -38,6 +38,8 @@
 #define GAME_NAME   "Hacx"
 #elif defined(GAME_DOOM)
 #define GAME_NAME   "Doom"
+#elif defined(GAME_STRIFE)
+#define GAME_NAME   "Strife"
 #elif defined(GAME_MULTILOADER)
 #define GAME_NAME   "Multiloader"
 #else
@@ -198,8 +200,8 @@ enum {
     /// @brief Menu, together with STRAFE the map. \n
     /// Menu, razem ze STRAFE mapa.
     PORT_BTN_MENU,
-    /// @brief Fly down, only in Heretic. \n
-    /// Lot w dół, tylko w Hereticu.
+    /// @brief Fly down in Heretic, current mission in Strife. Not used in other games. \n
+    /// Lot w dół w Hereticu, bieżąca misja w Strife. W innych grach nieużywany.
     PORT_BTN_FLY_DOWN,
     /// @brief Number of buttons. \n
     /// Liczba przycisków.

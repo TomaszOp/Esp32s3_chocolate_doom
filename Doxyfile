@@ -1,6 +1,6 @@
 # Dokumentacja kodu portu. Uruchom "doxygen" w katalogu projektu,
 # wynik jest w docs/html/index.html.
-PROJECT_NAME           = "Hexen, Heretic, Doom and other games ESP32-S3"
+PROJECT_NAME           = "Hexen, Heretic, Doom, Strife and other games ESP32-S3"
 OUTPUT_DIRECTORY       = docs
 GENERATE_LATEX         = NO
 

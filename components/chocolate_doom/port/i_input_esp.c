@@ -19,6 +19,9 @@
 #elif defined(GAME_DOOM)
 #include "doomstat.h"
 #include "f_finale.h"
+#elif defined(GAME_STRIFE)
+#include "doomstat.h"
+#include "p_saveg.h"
 #else
 #include "h2def.h"
 #endif
@@ -33,14 +36,14 @@
 #include "m_controls.h"
 #include "m_fixed.h"
 
-#ifdef GAME_DOOM
+#if defined(GAME_DOOM) || defined(GAME_STRIFE)
 /// @brief Menu visible, under the name used by Hexen and Heretic. \n
 /// Widoczne menu, pod nazwą używaną w Hexenie i Hereticu.
 #define MenuActive  menuactive
-/// @brief true = Hexen or Heretic asks a question and its menu is not active then. In Doom the menu
-/// stays active. \n
-/// true = Hexen albo Heretic zadaje pytanie, a menu nie jest wtedy aktywne. W Doomie menu pozostaje
-/// aktywne.
+/// @brief true = Hexen or Heretic asks a question and its menu is not active then. In Doom and Strife
+/// the menu stays active. \n
+/// true = Hexen albo Heretic zadaje pytanie, a menu nie jest wtedy aktywne. W Doomie i Strife menu
+/// pozostaje aktywne.
 #define askforquit  false
 #endif
 
@@ -141,7 +144,7 @@ void I_InitJoystick(void)
 #if defined(GAME_HERETIC)
     joybflyup = JOY_JUMP;
     joybflydown = JOY_FLY_DOWN;
-#elif defined(GAME_HEXEN)
+#elif defined(GAME_HEXEN) || defined(GAME_STRIFE)
     joybjump = JOY_JUMP;
 #endif
     joybstrafe = JOY_STRAFE;
@@ -178,6 +181,87 @@ static void PostKey(evtype_t type, int key)
     }
     D_PostEvent(&ev);
 }
+
+#ifdef GAME_STRIFE
+/// @brief Greater than 0 = the player is typing a name (m_menu.c). \n
+/// Większe od 0 = gracz wpisuje nazwę (m_menu.c).
+extern int saveStringEnter;
+
+/// @brief Number of the name being typed (m_menu.c). \n
+/// Numer wpisywanej nazwy (m_menu.c).
+extern int quickSaveSlot;
+
+/// @brief Names of the characters, one for each saved game (m_menu.c). \n
+/// Nazwy postaci, po jednej na zapis gry (m_menu.c).
+extern char savegamestrings[10][SAVESTRINGSIZE];
+
+/// @brief true = typing of a name has just started. \n
+/// true = właśnie zaczęło się wpisywanie nazwy.
+static boolean name_started;
+
+/**
+ * @brief Types a name for the player when the field is empty. \n
+ *        Wpisuje nazwę za gracza, gdy pole jest puste.
+ *
+ * Strife does not start a new game without the name of the character, and there is no keyboard. FIRE
+ * accepts the name.
+ *
+ * Strife nie zaczyna nowej gry bez nazwy postaci, a klawiatury nie ma. STRZAŁ zatwierdza nazwę.
+ */
+static void TypeDefaultName(void)
+{
+    char name[] = "PLAYER 1";
+
+    if (!name_started)
+    {
+        return;
+    }
+    name_started = false;
+    if (!saveStringEnter || savegamestrings[quickSaveSlot][0] != '\0')
+    {
+        return;
+    }
+    name[sizeof(name) - 2] += quickSaveSlot;
+    for (const char *c = name; *c != '\0'; c++)
+    {
+        PostKey(ev_keydown, *c);
+        PostKey(ev_keyup, *c);
+    }
+}
+
+/**
+ * @brief Handles the buttons that Strife reads only from the keyboard: inventory and mission. \n
+ *        Obsługuje przyciski, które Strife czyta tylko z klawiatury: przedmioty i misję.
+ *
+ * @param[in] b Buttons pressed in the game, 0 in the menu. \n
+ *              Przyciski wciśnięte w grze, w menu 0.
+ */
+static void UpdateStrifeKeys(uint32_t b)
+{
+    static uint32_t last;
+    const player_t *player = &players[consoleplayer];
+    uint32_t changed = b ^ last;
+
+    last = b;
+    if (PRESSED(changed & b, PORT_BTN_INV_NEXT))
+    {
+        // Jeden przycisk musi wystarczyc, wiec po ostatnim przedmiocie jest znowu pierwszy.
+        int key = player->inventorycursor < player->numinventory - 1 ? key_invright : key_invhome;
+
+        PostKey(ev_keydown, key);
+        PostKey(ev_keyup, key);
+    }
+    if (PRESSED(changed, PORT_BTN_INV_USE))
+    {
+        PostKey(PRESSED(b, PORT_BTN_INV_USE) ? ev_keydown : ev_keyup, key_invuse);
+    }
+    if (PRESSED(changed, PORT_BTN_FLY_DOWN))
+    {
+        // Okno z opisem misji jest widoczne, dopoki klawisz jest trzymany.
+        PostKey(PRESSED(b, PORT_BTN_FLY_DOWN) ? ev_keydown : ev_keyup, key_mission);
+    }
+}
+#endif
 
 /**
  * @brief Converts the turning speed to the position of the analog axis. \n
@@ -278,6 +362,9 @@ static void UpdateButtons(void)
         }
     }
 #endif
+#ifdef GAME_STRIFE
+    UpdateStrifeKeys(title || MenuActive ? 0 : b);
+#endif
     pressed = 0;
     map = PRESSED(b, PORT_BTN_STRAFE) && PRESSED(b, PORT_BTN_MENU);
 
@@ -320,6 +407,13 @@ static void UpdateButtons(void)
  */
 static int TranslateChar(int c)
 {
+#ifdef GAME_STRIFE
+    // Podczas wpisywania nazwy litery maja zostac literami.
+    if (saveStringEnter && c >= ' ' && c < 0x7f)
+    {
+        return c;
+    }
+#endif
     switch (c)
     {
         case '\r':
@@ -331,8 +425,12 @@ static int TranslateChar(int c)
 #if defined(GAME_HERETIC)
         case 'j':  return key_flyup;
         case 'k':  return key_flydown;
-#elif defined(GAME_HEXEN)
+#elif defined(GAME_HEXEN) || defined(GAME_STRIFE)
         case 'j':  return key_jump;
+#endif
+#ifdef GAME_STRIFE
+        case '[':  return key_invleft;
+        case ']':  return key_invright;
 #endif
         default:   return c;
     }
@@ -424,6 +522,9 @@ static void UpdateTerminal(void)
 
 void I_UpdateInput(void)
 {
+#ifdef GAME_STRIFE
+    TypeDefaultName();
+#endif
     UpdateButtons();
     UpdateTerminal();
     I_SaveChangedSettings();
@@ -445,9 +546,14 @@ void I_BindJoystickVariables(void) {}
 /// Rejestruje ustawienia klawiatury i myszy. Na ESP32 nic nie robi.
 void I_BindInputVariables(void) {}
 
-/// @brief Starts text input. Does nothing on the ESP32. \n
-/// Zaczyna wpisywanie tekstu. Na ESP32 nic nie robi.
-void I_StartTextInput(int x1, int y1, int x2, int y2) {}
+/// @brief Starts text input. Only Strife needs it here, see TypeDefaultName(). \n
+/// Zaczyna wpisywanie tekstu. Potrzebuje tego tu tylko Strife, patrz TypeDefaultName().
+void I_StartTextInput(int x1, int y1, int x2, int y2)
+{
+#ifdef GAME_STRIFE
+    name_started = true;
+#endif
+}
 
 /// @brief Ends text input. Does nothing on the ESP32. \n
 /// Kończy wpisywanie tekstu. Na ESP32 nic nie robi.

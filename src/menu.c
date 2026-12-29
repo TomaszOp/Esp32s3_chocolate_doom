@@ -44,7 +44,7 @@
 
 /// @brief Number of games known to the menu. \n
 /// Liczba gier znanych menu.
-#define NUM_GAMES       9
+#define NUM_GAMES       10
 
 /// @brief Top edge of the first text line under the picture. \n
 /// Górna krawędź pierwszej linii tekstu pod obrazem.
@@ -147,6 +147,7 @@ static const game_info_t games[NUM_GAMES] = {
     { "Freedoom: Phase 1", FREEDOOM1_BIN_PATH, FREEDOOM1_WAD_PATH },
     { "Freedoom: Phase 2", FREEDOOM2_BIN_PATH, FREEDOOM2_WAD_PATH },
     { "Hacx", HACX_BIN_PATH, HACX_WAD_PATH },
+    { "Strife", STRIFE_BIN_PATH, STRIFE_WAD_PATH },
 };
 
 /// @brief Games found on the card. \n

@@ -4,6 +4,14 @@
 
 Wersja programu jest w pliku [`include/version.h`](include/version.h). Strona WWW pokazuje ją na dole.
 
+## 1.3.0
+
+Dodane:
+
+- **Strife, dziesiąta gra.** Nowe środowisko `strife`, pozycja w menu programu multiloader i czwarty silnik z Chocolate Doom. Potrzebny jest plik `strife1.wad` z własnej kopii gry w katalogu `HellBox/wad`, a do głosów także `voices.wad` w tym samym miejscu. Aby gra pojawiła się w menu, skompiluj i wgraj od nowa multiloader. Pozostałe gry działają bez ponownej kompilacji.
+- **Pad WWW w Strife** ma SKOK i przycisk MISJA, który pokazuje bieżącą misję. To samo można zrobić fizycznymi przyciskami.
+- **Nowa gra w Strife bez klawiatury.** Program sam wpisuje nazwę postaci.
+
 ## 1.2.0
 
 Dodane:

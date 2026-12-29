@@ -103,8 +103,8 @@ uint32_t buttons_read(void)
             changed_at[i] = now;
         }
     }
-#ifdef GAME_HERETIC
-    // Lot w dol nie ma wlasnego przycisku, zastepuje go STRAFE razem z JUMP.
+#if defined(GAME_HERETIC) || defined(GAME_STRIFE)
+    // Lot w dol, a w Strife misja, nie ma wlasnego przycisku, zastepuje go STRAFE razem z JUMP.
     const uint32_t down = 1u << PORT_BTN_STRAFE | 1u << PORT_BTN_JUMP;
     if ((state & down) == down) {
         return (state & ~down) | 1u << PORT_BTN_FLY_DOWN;

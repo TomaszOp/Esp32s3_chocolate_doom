@@ -38,6 +38,17 @@ static inline void TXT_GotoXY(int x, int y)
 {
 }
 
+/// @brief Returns the cursor position. \n
+/// Zwraca położenie kursora.
+/// @param[out] x Column, always 0. \n
+///               Kolumna, zawsze 0.
+/// @param[out] y Row, always 0. \n
+///               Wiersz, zawsze 0.
+static inline void TXT_GetXY(int *x, int *y)
+{
+    *x = *y = 0;
+}
+
 /// @brief Writes a character. \n
 /// Pisze znak.
 /// @param[in] c Character. \n

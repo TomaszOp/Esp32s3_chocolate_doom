@@ -43,6 +43,8 @@ R"JSON({
 "fly":"LOT",
 "flyUp":"w górę",
 "flyDown":"w dół",
+"mission":"MISJA",
+"missionSub":"przytrzymaj",
 "use":"UŻYJ",
 "useSub":"drzwi, cofnij",
 "fire":"STRZAŁ",
