@@ -7,6 +7,12 @@ Oryginalny Doom z 1993, Doom II lub Heretic z 1994, Hexen z 1995, Strife lub obi
 
 [English](README.md) | **Polski** | Opis techniczny: [SOURCE.pl.md](SOURCE.pl.md) | [Historia zmian](CHANGELOG.PL.md)
 
+## Filmy
+
+Działanie gier na prawdziwym sprzęcie można obejrzeć na [playliście w YouTube](https://www.youtube.com/playlist?list=PLM8YhFpBUAbg). Kliknij obrazek, żeby zacząć oglądać:
+
+<a href="https://www.youtube.com/watch?v=gu9Ce9Dg7fY&amp;list=PLM8YhFpBUAbg"><img src="images/video-hexen.jpg" width="560" alt="Film: Hexen na małej płytce ESP32-S3 z ekranem 1,54 cala"></a>
+
 ## Co umożliwia program
 
 - Uruchamia pełne gry Hexen, Heretic, Doom, Doom II, TNT: Evilution, The Plutonia Experiment, Freedoom (Phase 1 i Phase 2), Hacx i Strife w oryginalnej rozdzielczości 320x200. Hexen i Heretic osiągają około 34 klatki na sekundę (wszystkie gry mają limit 35).
@@ -293,21 +299,21 @@ Gdy sieć domowa nie jest ustawiona albo nie uda się z nią połączyć przez 1
 
 Gałka:
 
-<img src="images/web-pad-pl.png" width="700" alt="Pad na stronie WWW">
+<img src="images/web-pad-pl.png" width="780" alt="Pad na stronie WWW">
 
 Krzyżak (przycisk „krzyżak” na górze):
 
-<img src="images/web-pad-cross-pl.png" width="700" alt="Pad na stronie WWW z krzyżakiem">
+<img src="images/web-pad-cross-pl.png" width="780" alt="Pad na stronie WWW z krzyżakiem">
 
 W Hereticu zamiast SKOKU pad ma dwa przyciski lotu:
 
-<img src="images/web-pad-heretic-pl.png" width="700" alt="Pad na stronie WWW w Hereticu">
+<img src="images/web-pad-heretic-pl.png" width="780" alt="Pad na stronie WWW w Hereticu">
 
 W Strife pad ma SKOK, a obok niego przycisk MISJA, który pokazuje bieżącą misję, dopóki go trzymasz.
 
 Doom i inne gry na jego silniku nie mają skoku, lotu ani przedmiotów. Ich pad ma za to przycisk poprzedniej broni:
 
-<img src="images/web-pad-doom-pl.png" width="700" alt="Pad na stronie WWW w Doomie">
+<img src="images/web-pad-doom-pl.png" width="780" alt="Pad na stronie WWW w Doomie">
 
 | Element | Działanie |
 |---|---|
@@ -336,7 +342,7 @@ Doom i inne gry na jego silniku nie mają skoku, lotu ani przedmiotów. Ich pad 
 
 ### Zakładka WIFI
 
-<img src="images/web-wifi-pl.png" width="260" alt="Ustawienia Wi-Fi">
+<img src="images/web-wifi-pl.png" width="293" alt="Ustawienia Wi-Fi">
 
 - Pokazuje bieżącą sieć, adres i siłę sygnału.
 - Szuka sieci i łączy się z wybraną albo tworzy własną sieć urządzenia.

@@ -7,6 +7,12 @@ Play the original Doom from 1993, Doom II or Heretic from 1994, Hexen from 1995,
 
 **English** | [Polski](README.pl.md) | Technical description: [SOURCE.md](SOURCE.md) | [Changelog](CHANGELOG.md)
 
+## Videos
+
+See the games running on real hardware in the [YouTube playlist](https://www.youtube.com/playlist?list=PLM8YhFpBUAbg). Click the picture to start watching:
+
+<a href="https://www.youtube.com/watch?v=gu9Ce9Dg7fY&amp;list=PLM8YhFpBUAbg"><img src="images/video-hexen.jpg" width="560" alt="Video: Hexen running on a tiny ESP32-S3 board with a 1.54-inch screen"></a>
+
 ## What it does
 
 - Runs the full games Hexen, Heretic, Doom, Doom II, TNT: Evilution, The Plutonia Experiment, Freedoom (Phase 1 and Phase 2), Hacx and Strife at the original resolution of 320x200. Hexen and Heretic reach about 34 frames per second (all games are limited to 35).
@@ -293,21 +299,21 @@ When no home network is set, or the device cannot connect to it within 15 second
 
 Stick:
 
-<img src="images/web-pad-en.png" width="700" alt="Web pad">
+<img src="images/web-pad-en.png" width="780" alt="Web pad">
 
 D-pad (the "d-pad" button at the top):
 
-<img src="images/web-pad-cross-en.png" width="700" alt="Web pad with a d-pad">
+<img src="images/web-pad-cross-en.png" width="780" alt="Web pad with a d-pad">
 
 In Heretic the pad has two flying buttons instead of JUMP:
 
-<img src="images/web-pad-heretic-en.png" width="700" alt="Web pad in Heretic">
+<img src="images/web-pad-heretic-en.png" width="780" alt="Web pad in Heretic">
 
 In Strife the pad has JUMP and next to it the MISSION button, which shows the current mission while you hold it.
 
 Doom and the other games on its engine have no jumping, flying or inventory. Their pad has a button for the previous weapon instead:
 
-<img src="images/web-pad-doom-en.png" width="700" alt="Web pad in Doom">
+<img src="images/web-pad-doom-en.png" width="780" alt="Web pad in Doom">
 
 | Control | Action |
 |---|---|
@@ -336,7 +342,7 @@ Doom and the other games on its engine have no jumping, flying or inventory. The
 
 ### WIFI tab
 
-<img src="images/web-wifi-en.png" width="260" alt="Wi-Fi settings">
+<img src="images/web-wifi-en.png" width="293" alt="Wi-Fi settings">
 
 - Shows the current network, address and signal strength.
 - Searches for networks and connects to the selected one, or creates the device's own network.
